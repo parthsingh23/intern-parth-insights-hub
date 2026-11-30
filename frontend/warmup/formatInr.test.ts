@@ -29,4 +29,19 @@ describe('formatInr', () => {
   it('formats if the input is 10000000', () => {
     expect(formatInr(10000000)).toBe('1,00,00,000.00');
   });
+  it('formats if the input is 12', () => {
+    expect(formatInr(12)).toBe('12.00');
+  });
+  it('formats if the input is 99.99', () => {
+    expect(formatInr(99.99)).toBe('99.99');
+  });
+  it('formats if the input is 999.99', () => {
+    expect(formatInr(999.99)).toBe('999.99');
+  });
+  it('formats if the input is 999.999', () => {
+    expect(formatInr(999.999)).toBe('1,000.00');
+  });
+  it('formats if the input is 123456789.5', () => {
+    expect(formatInr(123456789.5)).toBe('12,34,56,789.50');
+  });
 });
