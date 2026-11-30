@@ -11,8 +11,8 @@ export function formatInr(amount: number): string {
   const parts = formatted.split('.');
   const integerPart = parts[0];
   const decimalPart = parts[1];
-  const remaining = integerPart.slice(0, integerPart.length - 3);
-  const lastThree = integerPart.slice(integerPart.length - 3);
+  const remaining = integerPart.length > 3 ? integerPart.slice(0, -3) : '';
+  const lastThree = integerPart.length > 3 ? integerPart.slice(-3) : integerPart;
 
   let grouped = '';
   let remainingDigits = remaining;
