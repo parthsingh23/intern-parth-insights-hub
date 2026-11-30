@@ -44,4 +44,7 @@ describe('formatInr', () => {
   it('formats if the input is 123456789.5', () => {
     expect(formatInr(123456789.5)).toBe('12,34,56,789.50');
   });
+  it('formats if the input is -123456.78', () => {
+    expect(formatInr(-123456.78)).toBe('-1,23,456.78');
+  });
 });
