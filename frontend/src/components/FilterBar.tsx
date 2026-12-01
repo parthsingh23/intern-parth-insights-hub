@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import ClearFilters from './ClearFilters';
+import { isValidSalesDate, MAX_SALES_DATE, MIN_SALES_DATE } from '../lib/date-utils';
 
 type FilterBarProps = {
   regions: string[];
@@ -21,13 +22,20 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
 
   const [dateTo, setDateTo] = useState(searchParams.get('date_to') ?? '');
 
+  const [dateInputError, setDateInputError] = useState('');
+
   const isInvalidDateRange = Boolean(dateFrom && dateTo) && dateFrom > dateTo;
+
+  const fromDateMax = isValidSalesDate(dateTo) ? dateTo : MAX_SALES_DATE;
+
+  const toDateMin = isValidSalesDate(dateFrom) ? dateFrom : MIN_SALES_DATE;
 
   const isInitialRender = useRef(true);
 
   useEffect(() => {
     setDateFrom(searchParams.get('date_from') ?? '');
     setDateTo(searchParams.get('date_to') ?? '');
+    setDateInputError('');
   }, [currentQuery]);
 
   useEffect(() => {
@@ -35,14 +43,19 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
       isInitialRender.current = false;
       return;
     }
-    if (isInvalidDateRange) return;
 
     const params = new URLSearchParams(currentQuery);
 
     const currentDateFrom = params.get('date_from') ?? '';
     const currentDateTo = params.get('date_to') ?? '';
 
-    if (currentDateFrom === dateFrom && currentDateTo === dateTo) {
+    if (
+      isInvalidDateRange ||
+      dateInputError ||
+      (dateFrom !== '' && !isValidSalesDate(dateFrom)) ||
+      (dateTo !== '' && !isValidSalesDate(dateTo)) ||
+      (currentDateFrom === dateFrom && currentDateTo === dateTo)
+    ) {
       return;
     }
 
@@ -67,7 +80,40 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [dateFrom, dateTo, currentQuery, pathname, router, isInvalidDateRange]);
+  }, [
+    dateFrom,
+    dateTo,
+    currentQuery,
+    pathname,
+    router,
+    isInvalidDateRange,
+    dateInputError,
+  ]);
+
+  function handleDateChange(field: 'from' | 'to', value: string) {
+    setDateInputError('');
+
+    if (field === 'from') {
+      setDateFrom(value);
+    } else {
+      setDateTo(value);
+    }
+  }
+
+  function handleDateBlur(value: string) {
+    if (value === '') {
+      setDateInputError('');
+      return;
+    }
+
+    if (!isValidSalesDate(value)) {
+      setDateInputError(
+        `Choose a date between ${MIN_SALES_DATE} and ${MAX_SALES_DATE}.`,
+      );
+    } else {
+      setDateInputError('');
+    }
+  }
 
   function updateFilter(key: string, value: string) {
     const params = new URLSearchParams(currentQuery);
@@ -157,9 +203,11 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
             id="date_from"
             name="date_from"
             type="date"
-            max={dateTo || undefined}
+            min={MIN_SALES_DATE}
+            max={fromDateMax}
             value={dateFrom}
-            onChange={(event) => setDateFrom(event.target.value)}
+            onChange={(event) => handleDateChange('from', event.target.value)}
+            onBlur={(event) => handleDateBlur(event.target.value)}
           />
         </div>
 
@@ -169,15 +217,23 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
             id="date_to"
             name="date_to"
             type="date"
-            min={dateFrom || undefined}
+            min={toDateMin}
+            max={MAX_SALES_DATE}
             value={dateTo}
-            onChange={(event) => setDateTo(event.target.value)}
+            onChange={(event) => handleDateChange('to', event.target.value)}
+            onBlur={(event) => handleDateBlur(event.target.value)}
           />
         </div>
 
         {isInvalidDateRange && (
           <p className="date-error" role="alert">
             To Date cannot be earlier than From Date.
+          </p>
+        )}
+
+        {dateInputError && (
+          <p className="date-error" role="alert">
+            {dateInputError}
           </p>
         )}
       </div>
