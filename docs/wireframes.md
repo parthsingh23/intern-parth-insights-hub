@@ -22,12 +22,13 @@ application focuses on the Secondary Sales Analytics workflow.
 ### Design principles
 
 - Preserve the visual identity of the existing Emami Hub.
-- Use a persistent left navigation sidebar.
-- Use a restrained blue identity for the Sales section.
+- Use a persistent left navigation sidebar on desktop.
+- Move navigation below the application header on tablet and mobile.
+- Use a restrained blue identity for active navigation.
 - Keep the interface light, clean and information-dense.
 - Prefer structured layouts over decorative dashboard cards.
 - Use whitespace to establish hierarchy.
-- Use borders and subtle shadows rather than excessive decoration.
+- Use subtle borders to separate interface sections.
 - Prioritize readability of business data.
 - Make the interface usable at desktop, tablet and mobile widths.
 
@@ -38,7 +39,7 @@ application focuses on the Secondary Sales Analytics workflow.
 | Main background | #F8F8FC |
 | Surface | #FFFFFF |
 | Primary text | #24283A |
-| Secondary text | #9298A9 |
+| Secondary text | #626B80 |
 | Sales accent | #315FFF |
 | Secondary accent | #00A69A |
 | Sidebar | #FFFFFF |
@@ -69,52 +70,41 @@ The shell consists of:
 ```text
 +-----------------------------------------------------------------------+
 |                                                                       |
-|  +----------------+  +---------------------------------------------+  |
-|  |                |  |                                             |  |
-|  |    EMAMI       |  |       Search dashboards and sections        |  |
-|  |    INSIGHTS    |  |                                             |  |
-|  |      HUB       |  |                        Apps  Bell  Profile   |  |
-|  |                |  |                                             |  |
-|  +----------------+  +---------------------------------------------+  |
-|  |                |  |                                             |  |
-|  |  HOME          |  |                                             |  |
-|  |                |  |                                             |  |
-|  |  SALES         |  |              MAIN CONTENT                   |  |
-|  |  > Active      |  |                                             |  |
-|  |                |  |                                             |  |
-|  |  DASHBOARD     |  |                                             |  |
-|  |                |  |                                             |  |
-|  |  LOGIN         |  |                                             |  |
-|  |                |  |                                             |  |
-|  |                |  |                                             |  |
-|  |                |  |                                             |  |
-|  +----------------+  +---------------------------------------------+  |
+|  EMAMI    INSIGHTS ANALYTICS HUB                                      |
 |                                                                       |
 +-----------------------------------------------------------------------+
+|                  |                                                    |
+|  HOME            |                                                    |
+|                  |                                                    |
+|  > SALES         |              MAIN CONTENT                          |
+|                  |                                                    |
+|  DASHBOARD       |                                                    |
+|                  |                                                    |
+|  LOGIN           |                                                    |
+|                  |                                                    |
+|                  |                                                    |
++------------------+----------------------------------------------------+
 ```
 
 ### Sidebar
 
-- Emami Insights Hub branding at the top.
 - Home navigation item.
 - Sales navigation item.
 - Dashboard placeholder.
 - Login placeholder.
-- Sales is highlighted when the current route is /sales.
-- Use recognizable icons and restrained section colors.
-- Sidebar remains visible on desktop.
+- Active navigation item uses a light blue background and blue text.
+- Navigation items use text labels.
+- Sidebar remains vertically positioned on desktop.
+- On tablet and mobile, navigation moves below the application header.
 
 ### Header control scope
 
-- Application name or brand identity.
-- Search area (visual placeholder for now).
-- Profile area.
-- Main navigation actions where appropriate.
-- Search is a visual placeholder. Search functionality is not included in Week 5.
-- Apps is a visual placeholder.
-- Notifications are non-functional placeholders.
-- Profile is a visual placeholder. Authentication is outside Week 5 scope.
-- Do not implement backend integrations for these controls.
+- Full-width white application header.
+- EMAMI brand name displayed prominently.
+- INSIGHTS ANALYTICS HUB displayed beside the brand name.
+- Subtle bottom border separates the header from the application body.
+- No search, Apps, notification or profile controls in Week 5.
+- Authentication and additional header functionality remain outside Week 5 scope.
 
 ### Main content
 
@@ -128,14 +118,15 @@ The shell consists of:
 ```text
 +-----------------------------------+
 |                                   |
-|  [Menu]  EMAMI HUB       [Profile]|
+|  EMAMI INSIGHTS ANALYTICS HUB     |
 |                                   |
 +-----------------------------------+
 |                                   |
-|  Sales Analytics                  |
+|  Home   Sales   Dashboard   Login |
 |                                   |
-|  Main content                     |
++-----------------------------------+
 |                                   |
+|  MAIN CONTENT                     |
 |                                   |
 |                                   |
 |                                   |
@@ -144,11 +135,14 @@ The shell consists of:
 
 On mobile:
 
-- Sidebar collapses into a navigation drawer.
-- A menu button opens and closes navigation.
-- Header controls remain accessible.
+- Application header remains at the top.
+- Navigation moves below the header.
+- Navigation links are arranged horizontally.
+- Navigation remains visible without a drawer interaction.
+- Navigation may wrap when the available width is insufficient.
 - Main content uses the available width.
 - No horizontal page scrolling.
+
 
 ---
 
@@ -478,18 +472,18 @@ The interface must work at three viewport widths.
 
 | Viewport | Expected behavior |
 |---|---|
-| 375px | Collapsed navigation, compact filters, mobile table treatment |
-| 768px | Compact navigation, adaptive filter layout |
-| 1280px | Full sidebar, complete header, desktop table |
+| 375px | Horizontal navigation, two-column filters, horizontally scrollable table, wrapped pagination |
+| 768px | Horizontal navigation, adaptive filters, horizontally scrollable table |
+| 1280px | Full-width header, vertical sidebar, desktop filters and table |
 
 ### Mobile considerations
 
 - No horizontal page scrolling.
-- Navigation becomes a drawer.
-- Filter controls stack into a single column or compact grid.
-- Table should use a mobile-friendly presentation or a
-  horizontally scrollable table region contained within its panel.
-- Buttons must remain large enough to operate comfortably.
+- Navigation moves below the application header.
+- Filter controls use a compact two-column layout where space permits.
+- Table uses a horizontally scrollable container.
+- Pagination controls wrap when necessary.
+- Buttons remain large enough to operate comfortably.
 - Text must not be clipped.
 
 ---
