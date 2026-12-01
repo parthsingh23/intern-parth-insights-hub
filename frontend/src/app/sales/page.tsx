@@ -1,0 +1,76 @@
+import { getSales, getRegions, getBrands, type SalesQuery } from '../../lib/api';
+import DataTable from '../../components/DataTable';
+import FilterBar from '../../components/FilterBar';
+import ClearFilters from '../../components/ClearFilters';
+import Pagination from '../../components/Pagination';
+
+function isRegion(value: unknown): value is NonNullable<SalesQuery['region']> {
+  return ['North', 'South', 'East', 'West'].includes(value as string);
+}
+
+function isChannel(value: unknown): value is NonNullable<SalesQuery['channel']> {
+  return ['General Trade', 'Chemist', 'Modern Trade'].includes(value as string);
+}
+
+type SalesPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function SalesPage({ searchParams }: SalesPageProps) {
+  const params = await searchParams;
+
+  const requestedPage = Number(params.page);
+
+  const query: SalesQuery = {
+    region: isRegion(params.region) ? params.region : undefined,
+    brand: typeof params.brand === 'string' ? params.brand : undefined,
+    channel: isChannel(params.channel) ? params.channel : undefined,
+    date_from: typeof params.date_from === 'string' ? params.date_from : undefined,
+    date_to: typeof params.date_to === 'string' ? params.date_to : undefined,
+    is_return:
+      params.is_return === 'true'
+        ? true
+        : params.is_return === 'false'
+          ? false
+          : undefined,
+    page: Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1,
+    page_size: 50,
+  };
+
+  const [regions, brands] = await Promise.all([getRegions(), getBrands()]);
+
+  const isInvalidDateRange =
+    query.date_from != null && query.date_to != null && query.date_from > query.date_to;
+
+  if (isInvalidDateRange) {
+    return (
+      <main>
+        <FilterBar regions={regions} brands={brands} />
+
+        <section className="empty-state" role="alert">
+          <h2>Invalid date range</h2>
+          <p>
+            The end date cannot be earlier than the start date. Please correct your date
+            filters.
+          </p>
+          <ClearFilters />
+        </section>
+      </main>
+    );
+  }
+
+  const { total, items } = await getSales(query);
+
+  return (
+    <main>
+      <FilterBar regions={regions} brands={brands} />
+      <h1>{total.toLocaleString('en-IN')} rows</h1>
+      <DataTable items={items} />
+      <Pagination
+        currentPage={query.page ?? 1}
+        total={total}
+        pageSize={query.page_size ?? 50}
+      />
+    </main>
+  );
+}

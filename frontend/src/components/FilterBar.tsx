@@ -1,0 +1,191 @@
+'use client';
+
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+
+import ClearFilters from './ClearFilters';
+
+type FilterBarProps = {
+  regions: string[];
+  brands: string[];
+};
+
+export default function FilterBar({ regions, brands }: FilterBarProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const currentQuery = searchParams.toString();
+
+  const [dateFrom, setDateFrom] = useState(searchParams.get('date_from') ?? '');
+
+  const [dateTo, setDateTo] = useState(searchParams.get('date_to') ?? '');
+
+  const isInvalidDateRange = Boolean(dateFrom && dateTo) && dateFrom > dateTo;
+
+  const isInitialRender = useRef(true);
+
+  useEffect(() => {
+    setDateFrom(searchParams.get('date_from') ?? '');
+    setDateTo(searchParams.get('date_to') ?? '');
+  }, [currentQuery]);
+
+  useEffect(() => {
+    if (isInitialRender.current) {
+      isInitialRender.current = false;
+      return;
+    }
+    if (isInvalidDateRange) return;
+
+    const params = new URLSearchParams(currentQuery);
+
+    const currentDateFrom = params.get('date_from') ?? '';
+    const currentDateTo = params.get('date_to') ?? '';
+
+    if (currentDateFrom === dateFrom && currentDateTo === dateTo) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      if (dateFrom) {
+        params.set('date_from', dateFrom);
+      } else {
+        params.delete('date_from');
+      }
+
+      if (dateTo) {
+        params.set('date_to', dateTo);
+      } else {
+        params.delete('date_to');
+      }
+
+      params.delete('page');
+
+      const queryString = params.toString();
+
+      router.push(queryString ? `${pathname}?${queryString}` : pathname);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [dateFrom, dateTo, currentQuery, pathname, router, isInvalidDateRange]);
+
+  function updateFilter(key: string, value: string) {
+    const params = new URLSearchParams(currentQuery);
+
+    if (value) {
+      params.set(key, value);
+    } else {
+      params.delete(key);
+    }
+
+    params.delete('page');
+
+    const queryString = params.toString();
+
+    router.push(queryString ? `${pathname}?${queryString}` : pathname);
+  }
+
+  return (
+    <section className="filter-bar" aria-label="Sales filters">
+      <div className="filter-group">
+        <label htmlFor="region">Region</label>
+        <select
+          id="region"
+          name="region"
+          value={searchParams.get('region') ?? ''}
+          onChange={(event) => updateFilter('region', event.target.value)}
+        >
+          <option value="">All Regions</option>
+          {regions.map((region) => (
+            <option key={region} value={region}>
+              {region}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="filter-group">
+        <label htmlFor="brand">Brand</label>
+        <select
+          id="brand"
+          name="brand"
+          value={searchParams.get('brand') ?? ''}
+          onChange={(event) => updateFilter('brand', event.target.value)}
+        >
+          <option value="">All Brands</option>
+          {brands.map((brand) => (
+            <option key={brand} value={brand}>
+              {brand}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="filter-group">
+        <label htmlFor="channel">Channel</label>
+        <select
+          id="channel"
+          name="channel"
+          value={searchParams.get('channel') ?? ''}
+          onChange={(event) => updateFilter('channel', event.target.value)}
+        >
+          <option value="">All Channels</option>
+          <option value="General Trade">General Trade</option>
+          <option value="Chemist">Chemist</option>
+          <option value="Modern Trade">Modern Trade</option>
+        </select>
+      </div>
+
+      <div className="filter-group">
+        <label htmlFor="is_return">Return Status</label>
+        <select
+          id="is_return"
+          name="is_return"
+          value={searchParams.get('is_return') ?? ''}
+          onChange={(event) => updateFilter('is_return', event.target.value)}
+        >
+          <option value="">All Sales</option>
+          <option value="true">Returned</option>
+          <option value="false">Non-returned</option>
+        </select>
+      </div>
+
+      <div className="date-range-group">
+        <div className="filter-group">
+          <label htmlFor="date_from">From Date</label>
+          <input
+            id="date_from"
+            name="date_from"
+            type="date"
+            max={dateTo || undefined}
+            value={dateFrom}
+            onChange={(event) => setDateFrom(event.target.value)}
+          />
+        </div>
+
+        <div className="filter-group">
+          <label htmlFor="date_to">To Date</label>
+          <input
+            id="date_to"
+            name="date_to"
+            type="date"
+            min={dateFrom || undefined}
+            value={dateTo}
+            onChange={(event) => setDateTo(event.target.value)}
+          />
+        </div>
+
+        {isInvalidDateRange && (
+          <p className="date-error" role="alert">
+            To Date cannot be earlier than From Date.
+          </p>
+        )}
+      </div>
+
+      <div className="filter-group filter-clear-group">
+        <span aria-hidden="true">&nbsp;</span>
+        <ClearFilters />
+      </div>
+    </section>
+  );
+}
