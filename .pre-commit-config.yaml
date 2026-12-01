@@ -15,14 +15,14 @@ repos:
 
       - id: eslint
         name: ESLint
-        entry: node frontend/node_modules/eslint/bin/eslint.js
+        entry: node frontend/node_modules/eslint/bin/eslint.js --config frontend/eslint.config.mjs
         language: system
-        files: ^frontend/.*\.ts$
+        files: ^frontend/.*\.(ts|tsx)$
         types: [file]
 
       - id: prettier
         name: Prettier
         entry: node frontend/node_modules/prettier/bin/prettier.cjs --check
         language: system
-        files: ^frontend/.*\.(ts|json|mjs)$
+        files: ^frontend/.*\.(ts|tsx|js|jsx|json|mjs|css)$
         types: [file]
