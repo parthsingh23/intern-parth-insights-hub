@@ -22,7 +22,7 @@ repos:
 
       - id: prettier
         name: Prettier
-        entry: node frontend/node_modules/prettier/bin/prettier.cjs --check
+        entry: node frontend/node_modules/prettier/bin/prettier.cjs --ignore-path frontend/.prettierignore --check
         language: system
         files: ^frontend/.*\.(ts|tsx|js|jsx|json|mjs|css)$
         types: [file]
