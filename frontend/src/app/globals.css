@@ -417,15 +417,6 @@ body {
   gap: 6px 16px;
 }
 
-.date-error {
-  grid-column: 1 / -1;
-  margin: 2px 0 0;
-  color: #dc2626;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
 @media (max-width: 600px) {
   .date-range-group {
     grid-template-columns: 1fr;
