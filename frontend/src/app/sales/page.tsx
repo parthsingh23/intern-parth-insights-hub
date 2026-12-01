@@ -3,6 +3,7 @@ import DataTable from '../../components/DataTable';
 import FilterBar from '../../components/FilterBar';
 import ClearFilters from '../../components/ClearFilters';
 import Pagination from '../../components/Pagination';
+import { isValidSalesDate } from '../../lib/date-utils';
 
 function isRegion(value: unknown): value is NonNullable<SalesQuery['region']> {
   return ['North', 'South', 'East', 'West'].includes(value as string);
@@ -37,21 +38,25 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
     page_size: 50,
   };
 
+  const hasInvalidDate =
+    (query.date_from != null && !isValidSalesDate(query.date_from)) ||
+    (query.date_to != null && !isValidSalesDate(query.date_to));
+
   const [regions, brands] = await Promise.all([getRegions(), getBrands()]);
 
   const isInvalidDateRange =
     query.date_from != null && query.date_to != null && query.date_from > query.date_to;
 
-  if (isInvalidDateRange) {
+  if (hasInvalidDate || isInvalidDateRange) {
     return (
       <main>
         <FilterBar regions={regions} brands={brands} />
 
         <section className="empty-state" role="alert">
-          <h2>Invalid date range</h2>
+          <h2>Invalid date filter</h2>
           <p>
-            The end date cannot be earlier than the start date. Please correct your date
-            filters.
+            Dates must be between 2025-04-01 and 2026-09-28. The end date cannot be
+            earlier than the start date. Please correct your date filters.
           </p>
           <ClearFilters />
         </section>
