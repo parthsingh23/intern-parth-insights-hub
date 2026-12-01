@@ -37,14 +37,14 @@ intern-parth-insights-hub/
 
 Install the following tools before starting:
 
-| Tool | Minimum version |
-|---|---|
-| Git | Latest stable |
-| Python | 3.11+ |
-| Node.js | 20+ |
-| npm | Included with Node.js |
-| Visual Studio Code | Latest stable |
-| GitHub account | SSH authentication configured |
+| Tool               | Minimum version               |
+| ------------------ | ----------------------------- |
+| Git                | Latest stable                 |
+| Python             | 3.11+                         |
+| Node.js            | 20+                           |
+| npm                | Included with Node.js         |
+| Visual Studio Code | Latest stable                 |
+| GitHub account     | SSH authentication configured |
 
 **Operating system:** Linux, macOS, or Windows through WSL2 with Ubuntu. The development scripts and pre-commit configuration use Unix-style paths.
 
@@ -167,20 +167,20 @@ The raw workbook contains two sheets:
 
 The dataset contains 5,564 raw records and 12 columns.
 
-| Column | Description |
-|---|---|
-| Invoice No | Unique invoice identifier |
-| Invoice Date | Invoice transaction date |
-| Region | Sales region |
-| State | State associated with the transaction |
-| Dist Code | Distributor identifier |
-| Distributor Name | Distributor name |
-| SKU Code | Product identifier |
-| SKU Name | Product name |
-| Brand | Product brand |
-| Channel | Sales channel |
-| Qty | Quantity sold |
-| Net Value (INR) | Net transaction value in INR |
+| Column           | Description                           |
+| ---------------- | ------------------------------------- |
+| Invoice No       | Unique invoice identifier             |
+| Invoice Date     | Invoice transaction date              |
+| Region           | Sales region                          |
+| State            | State associated with the transaction |
+| Dist Code        | Distributor identifier                |
+| Distributor Name | Distributor name                      |
+| SKU Code         | Product identifier                    |
+| SKU Name         | Product name                          |
+| Brand            | Product brand                         |
+| Channel          | Sales channel                         |
+| Qty              | Quantity sold                         |
+| Net Value (INR)  | Net transaction value in INR          |
 
 ### Dataset Location
 
@@ -208,27 +208,27 @@ The pipeline uses Pandas to read, transform, validate, and export the secondary 
 
 The following transformations are applied:
 
-| Operation | Description |
-|---|---|
-| Duplicate removal | Remove duplicate invoice numbers, keeping the first occurrence |
-| Test distributor removal | Remove records associated with distributor code `D999` |
-| Region standardisation | Normalise region names and abbreviations into North, South, East, and West |
-| Date parsing | Parse supported date formats using day-first interpretation where applicable |
-| Amount conversion | Convert currency-formatted values into numeric values |
-| SKU standardisation | Trim whitespace and convert SKU codes to uppercase |
-| Distributor standardisation | Trim whitespace and standardise distributor names using title case |
-| Return identification | Identify credit notes using invoice numbers beginning with `CN` |
+| Operation                   | Description                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| Duplicate removal           | Remove duplicate invoice numbers, keeping the first occurrence               |
+| Test distributor removal    | Remove records associated with distributor code `D999`                       |
+| Region standardisation      | Normalise region names and abbreviations into North, South, East, and West   |
+| Date parsing                | Parse supported date formats using day-first interpretation where applicable |
+| Amount conversion           | Convert currency-formatted values into numeric values                        |
+| SKU standardisation         | Trim whitespace and convert SKU codes to uppercase                           |
+| Distributor standardisation | Trim whitespace and standardise distributor names using title case           |
+| Return identification       | Identify credit notes using invoice numbers beginning with `CN`              |
 
 ### Rejection Rules
 
 Records that violate the specified data quality rules are separated from the cleaned dataset.
 
-| Rejection Reason | Condition |
-|---|---|
-| `blank_qty` | Quantity is missing |
-| `blank_net_value` | Net Value is missing |
+| Rejection Reason               | Condition                                                        |
+| ------------------------------ | ---------------------------------------------------------------- |
+| `blank_qty`                    | Quantity is missing                                              |
+| `blank_net_value`              | Net Value is missing                                             |
 | `negative_qty_not_credit_note` | Quantity is negative but invoice number does not begin with `CN` |
-| `qty_over_1000` | Quantity exceeds 1,000 |
+| `qty_over_1000`                | Quantity exceeds 1,000                                           |
 
 Each rejected record receives a reason explaining why it was excluded.
 
@@ -259,24 +259,24 @@ The script creates the output directory if it does not exist.
 
 The expected output from the supplied dataset is:
 
-| Metric | Expected Result |
-|---|---:|
-| Raw records | 5,564 |
-| Clean records | 5,418 |
-| Rejected records | 80 |
-| Valid returns retained | 78 |
-| Duplicate invoice records removed | 60 |
-| Test distributor records removed | 6 |
+| Metric                            | Expected Result |
+| --------------------------------- | --------------: |
+| Raw records                       |           5,564 |
+| Clean records                     |           5,418 |
+| Rejected records                  |              80 |
+| Valid returns retained            |              78 |
+| Duplicate invoice records removed |              60 |
+| Test distributor records removed  |               6 |
 
 ### Rejection Breakdown
 
-| Rejection Reason | Records |
-|---|---:|
-| `blank_qty` | 35 |
-| `blank_net_value` | 25 |
-| `negative_qty_not_credit_note` | 12 |
-| `qty_over_1000` | 8 |
-| **Total** | **80** |
+| Rejection Reason               | Records |
+| ------------------------------ | ------: |
+| `blank_qty`                    |      35 |
+| `blank_net_value`              |      25 |
+| `negative_qty_not_credit_note` |      12 |
+| `qty_over_1000`                |       8 |
+| **Total**                      |  **80** |
 
 ## Automated Testing
 
@@ -352,14 +352,14 @@ data_pipeline/queries.sql
 
 The queries cover six analytical requirements:
 
-| Query | Analysis |
-|---|---|
-| 1 | Total net sales value and total quantity |
-| 2 | Net sales value by region and percentage contribution |
-| 3 | Top five SKUs by net sales value |
-| 4 | Monthly net sales trend |
-| 5 | Return value as a percentage of gross sales by region |
-| 6 | Three distributors with the highest return value |
+| Query | Analysis                                              |
+| ----- | ----------------------------------------------------- |
+| 1     | Total net sales value and total quantity              |
+| 2     | Net sales value by region and percentage contribution |
+| 3     | Top five SKUs by net sales value                      |
+| 4     | Monthly net sales trend                               |
+| 5     | Return value as a percentage of gross sales by region |
+| 6     | Three distributors with the highest return value      |
 
 Execute all queries:
 
@@ -373,10 +373,10 @@ The script executes the SQL statements against the generated SQLite database and
 
 The expected overall figures are:
 
-| Metric | Result |
-|---|---:|
+| Metric          |         Result |
+| --------------- | -------------: |
 | Total Net Value | ₹60,984,552.24 |
-| Total Quantity | 568,254 |
+| Total Quantity  |        568,254 |
 
 The regional analysis identifies West as the largest contributor to net sales value, followed by South, North, and East.
 
@@ -392,11 +392,11 @@ docs/week02-queries.md
 
 The following documents record the profiling, cleaning, and analysis work:
 
-| File | Description |
-|---|---|
-| `docs/week02-profile.md` | Initial dataset profiling, column information, missing values, distinct counts, and identified data quality issues |
-| `docs/week02-data-quality.md` | Cleaning operations, affected record counts, validation results, and judgement calls |
-| `docs/week02-queries.md` | SQL queries, analytical results, and business interpretations |
+| File                          | Description                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `docs/week02-profile.md`      | Initial dataset profiling, column information, missing values, distinct counts, and identified data quality issues |
+| `docs/week02-data-quality.md` | Cleaning operations, affected record counts, validation results, and judgement calls                               |
+| `docs/week02-queries.md`      | SQL queries, analytical results, and business interpretations                                                      |
 
 ---
 
@@ -444,15 +444,15 @@ backend/
 
 ### Architecture Responsibilities
 
-| Component | Responsibility |
-|---|---|
-| `main.py` | Creates the FastAPI application, configures middleware, exception handlers, and application lifespan |
-| `config.py` | Defines application configuration and dataset paths |
-| `repositories/` | Loads and accesses the cleaned sales dataset |
-| `services/` | Implements application-level business logic |
-| `routers/` | Defines HTTP endpoints and delegates operations to services |
-| `schemas/` | Defines request validation and response models using Pydantic |
-| `backend/tests/` | Contains automated API tests |
+| Component        | Responsibility                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------------- |
+| `main.py`        | Creates the FastAPI application, configures middleware, exception handlers, and application lifespan |
+| `config.py`      | Defines application configuration and dataset paths                                                  |
+| `repositories/`  | Loads and accesses the cleaned sales dataset                                                         |
+| `services/`      | Implements application-level business logic                                                          |
+| `routers/`       | Defines HTTP endpoints and delegates operations to services                                          |
+| `schemas/`       | Defines request validation and response models using Pydantic                                        |
+| `backend/tests/` | Contains automated API tests                                                                         |
 
 The `SalesRepository` loads the cleaned CSV once during application startup. Routers do not directly access Pandas or perform data processing.
 
@@ -460,15 +460,15 @@ The `SalesRepository` loads the cleaned CSV once during application startup. Rou
 
 The API exposes the following endpoints:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health` | Checks API health |
-| GET | `/sales` | Retrieves filtered and paginated sales records |
-| GET | `/sales/summary` | Returns aggregate sales metrics |
-| GET | `/regions` | Returns available regions |
-| GET | `/brands` | Returns available brands |
-| GET | `/skus` | Returns available SKU master data |
-| GET | `/distributors` | Returns available distributor master data |
+| Method | Endpoint         | Description                                    |
+| ------ | ---------------- | ---------------------------------------------- |
+| GET    | `/health`        | Checks API health                              |
+| GET    | `/sales`         | Retrieves filtered and paginated sales records |
+| GET    | `/sales/summary` | Returns aggregate sales metrics                |
+| GET    | `/regions`       | Returns available regions                      |
+| GET    | `/brands`        | Returns available brands                       |
+| GET    | `/skus`          | Returns available SKU master data              |
+| GET    | `/distributors`  | Returns available distributor master data      |
 
 ### Sales Filtering and Pagination
 
@@ -484,10 +484,10 @@ The `/sales` endpoint supports filtering by:
 
 Pagination parameters:
 
-| Parameter | Default | Constraint |
-|---|---:|---|
-| `page` | 1 | Minimum 1 |
-| `page_size` | 50 | Minimum 1, maximum 200 |
+| Parameter   | Default | Constraint             |
+| ----------- | ------: | ---------------------- |
+| `page`      |       1 | Minimum 1              |
+| `page_size` |      50 | Minimum 1, maximum 200 |
 
 The response includes the requested records and pagination metadata:
 
@@ -595,10 +595,10 @@ API errors use a consistent JSON structure:
 
 The API handles invalid query parameters, unsupported filter values, and unknown SKU codes through appropriate HTTP status codes.
 
-| Scenario | HTTP Status |
-|---|---:|
-| Invalid query parameters | 422 |
-| Unknown SKU code | 404 |
+| Scenario                 | HTTP Status |
+| ------------------------ | ----------: |
+| Invalid query parameters |         422 |
+| Unknown SKU code         |         404 |
 
 ## Automated API Testing
 
@@ -657,38 +657,38 @@ data_pipeline/output/clean_sales.csv
 
 Expected dataset-level values:
 
-| Metric | Expected Result |
-|---|---:|
-| Total records | 5,418 |
-| Total net value | ₹60,984,552.24 |
-| Total quantity | 568,254 |
+| Metric          | Expected Result |
+| --------------- | --------------: |
+| Total records   |           5,418 |
+| Total net value |  ₹60,984,552.24 |
+| Total quantity  |         568,254 |
 
 ### Expected Regional Net Sales
 
 | Region | Net Value (INR) |
-|---|---:|
-| East | 11,979,450.64 |
-| North | 14,621,494.11 |
-| South | 15,657,120.63 |
-| West | 18,726,486.86 |
+| ------ | --------------: |
+| East   |   11,979,450.64 |
+| North  |   14,621,494.11 |
+| South  |   15,657,120.63 |
+| West   |   18,726,486.86 |
 
 ### Additional Acceptance Checks
 
-| Test | Expected Result |
-|---|---:|
-| Navratna sales, December 2025 | ₹462,440.22 |
-| Non-return records, September 2026 | 298 |
-| Maximum page size | 200 |
-| Invalid page size of 500 | HTTP 422 |
-| Unknown SKU code | HTTP 404 |
+| Test                               | Expected Result |
+| ---------------------------------- | --------------: |
+| Navratna sales, December 2025      |     ₹462,440.22 |
+| Non-return records, September 2026 |             298 |
+| Maximum page size                  |             200 |
+| Invalid page size of 500           |        HTTP 422 |
+| Unknown SKU code                   |        HTTP 404 |
 
 Valid credit-note records are retained in the dataset. Negative quantities and net values are not discarded because they represent returns.
 
 ## Week 3 Documentation
 
-| File | Description |
-|---|---|
-| `docs/openapi.json` | Generated OpenAPI specification |
+| File                     | Description                             |
+| ------------------------ | --------------------------------------- |
+| `docs/openapi.json`      | Generated OpenAPI specification         |
 | `docs/api-examples.http` | HTTP requests for testing API endpoints |
 
 ---
@@ -715,11 +715,11 @@ pytest backend/warmup/test_utils.py -v
 
 Current Python test coverage includes:
 
-| Function | What is tested |
-|---|---|
-| `fiscal_year()` | Indian financial year calculation |
-| `format_inr()` | Indian currency formatting |
-| `parse_pack_size()` | Pack-size parsing and unit extraction |
+| Function                | What is tested                                                    |
+| ----------------------- | ----------------------------------------------------------------- |
+| `fiscal_year()`         | Indian financial year calculation                                 |
+| `format_inr()`          | Indian currency formatting                                        |
+| `parse_pack_size()`     | Pack-size parsing and unit extraction                             |
 | Data cleaning functions | Region, amount, date, duplicate, test-row, and rejection handling |
 
 ## Python Code Quality
@@ -740,7 +740,7 @@ black --check .
 
 ## Frontend Tests
 
-**Framework:** Vitest
+**Framework:** Vitest, React Testing Library, and jsdom.
 
 Navigate to the frontend directory:
 
@@ -754,7 +754,16 @@ Run frontend tests:
 npm test
 ```
 
-Current frontend tests cover the `formatInr()` utility, including Indian number grouping, decimal formatting, zero values, and different number sizes.
+The Week 5 frontend test suite contains 10 tests across two test files.
+
+Coverage includes:
+
+- Filter URL updates and filter restoration.
+- Pagination and query parameter preservation.
+- Clearing filters.
+- Loading skeleton rendering.
+- Sales table rendering and INR formatting.
+- Empty table state.
 
 ## Frontend Code Quality
 
@@ -794,11 +803,11 @@ pre-commit run --all-files
 
 Configured hooks:
 
-| Tool | Purpose |
-|---|---|
-| Ruff | Python linting |
-| Black | Python formatting |
-| ESLint | Frontend linting |
+| Tool     | Purpose             |
+| -------- | ------------------- |
+| Ruff     | Python linting      |
+| Black    | Python formatting   |
+| ESLint   | Frontend linting    |
 | Prettier | Frontend formatting |
 
 ---
@@ -903,14 +912,14 @@ The implementation includes:
 
 The database contains six tables:
 
-| Table | Purpose |
-|---|---|
-| `regions` | Stores sales regions |
-| `states` | Stores states and their associated regions |
-| `distributors` | Stores distributor master data |
-| `brands` | Stores product brands |
-| `skus` | Stores SKU master data |
-| `sales` | Stores individual sales transaction lines |
+| Table          | Purpose                                    |
+| -------------- | ------------------------------------------ |
+| `regions`      | Stores sales regions                       |
+| `states`       | Stores states and their associated regions |
+| `distributors` | Stores distributor master data             |
+| `brands`       | Stores product brands                      |
+| `skus`         | Stores SKU master data                     |
+| `sales`        | Stores individual sales transaction lines  |
 
 The entity relationship diagram is maintained in `docs/erd.md`.
 
@@ -929,10 +938,10 @@ The example configuration is provided in `.env.example`.
 
 The application supports two repository backends:
 
-| Configuration | Backend |
-|---|---|
-| `REPOSITORY=file` | Cleaned CSV repository |
-| `REPOSITORY=postgres` | PostgreSQL repository |
+| Configuration         | Backend                |
+| --------------------- | ---------------------- |
+| `REPOSITORY=file`     | Cleaned CSV repository |
+| `REPOSITORY=postgres` | PostgreSQL repository  |
 
 The default repository is `file`.
 
@@ -946,11 +955,11 @@ Alembic manages database schema changes.
 
 The migrations include:
 
-| Migration | Description |
-|---|---|
-| `0001_initial_schema` | Creates the six relational tables and their constraints |
-| `0002_add_indexes` | Creates indexes for invoice date, distributor ID, and SKU ID |
-| `0003_create_sales_denorm_view` | Creates the denormalized sales view |
+| Migration                       | Description                                                  |
+| ------------------------------- | ------------------------------------------------------------ |
+| `0001_initial_schema`           | Creates the six relational tables and their constraints      |
+| `0002_add_indexes`              | Creates indexes for invoice date, distributor ID, and SKU ID |
+| `0003_create_sales_denorm_view` | Creates the denormalized sales view                          |
 
 Run migrations:
 
@@ -997,21 +1006,21 @@ The seed operation is designed to be idempotent. Repeated execution produces the
 
 ### Expected Data Validation Results
 
-| Table | Expected records |
-|---|---:|
-| Regions | 4 |
-| States | 12 |
-| Distributors | 24 |
-| Brands | 8 |
-| SKUs | 23 |
-| Sales | 5,418 |
+| Table        | Expected records |
+| ------------ | ---------------: |
+| Regions      |                4 |
+| States       |               12 |
+| Distributors |               24 |
+| Brands       |                8 |
+| SKUs         |               23 |
+| Sales        |            5,418 |
 
 Additional validation:
 
-| Metric | Expected result |
-|---|---:|
-| Total net value | ₹60,984,552.24 |
-| Return records | 78 |
+| Metric          | Expected result |
+| --------------- | --------------: |
+| Total net value |  ₹60,984,552.24 |
+| Return records  |              78 |
 
 ## Denormalized Sales View
 
@@ -1079,11 +1088,193 @@ python -m pytest backend/tests/ -v
 
 Latest validation results:
 
-| Test configuration | Result |
-|---|---:|
-| File repository, existing Week 3 tests | 26 passed |
+| Test configuration                        |    Result |
+| ----------------------------------------- | --------: |
+| File repository, existing Week 3 tests    | 26 passed |
 | PostgreSQL repository, full backend suite | 28 passed |
 
 The PostgreSQL integration was developed and tested locally using PostgreSQL 18.7.
 
 **Environment note:** The assignment specifies PostgreSQL 16 with Docker Compose. Following mentor guidance, Docker Compose was not introduced because the project had already been developed and tested using a local PostgreSQL installation. The implementation was validated locally with PostgreSQL 18.7. Compatibility with PostgreSQL 16 has not been independently verified.
+
+---
+
+# Week 5: Sales Analytics Frontend
+
+## Overview
+
+Week 5 focuses on building a responsive frontend for the Sales Analytics API using Next.js, TypeScript, and Tailwind CSS.
+
+The frontend provides a filterable and paginated sales table with URL-based filter persistence.
+
+### Features
+
+- Responsive application shell with header and sidebar navigation.
+- Sales table displaying 50 records per page.
+- Filters for region, brand, channel, return status, and invoice date range.
+- URL query parameters preserve filters and pagination across reloads and shared links.
+- Indian number formatting for net sales values.
+- Loading skeleton while sales data is being fetched.
+- Empty state with a Clear filters action.
+- Error handling with a Retry action.
+- TypeScript types generated from `docs/openapi.json`.
+
+### Frontend Structure
+
+```text
+frontend/
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   ├── globals.css
+│   │   └── sales/
+│   │       ├── page.tsx
+│   │       ├── loading.tsx
+│   │       └── error.tsx
+│   ├── components/
+│   │   ├── AppShell.tsx
+│   │   ├── ClearFilters.tsx
+│   │   ├── DataTable.tsx
+│   │   ├── FilterBar.tsx
+│   │   ├── Pagination.tsx
+│   │   ├── components.test.tsx
+│   │   └── DataTable.test.tsx
+│   ├── lib/
+│   │   ├── api.ts
+│   │   ├── api-schema.d.ts
+│   │   └── formatInr.ts
+│   └── test/
+│       └── setup.ts
+├── .env.example
+├── package.json
+├── postcss.config.mjs
+└── vitest.config.ts
+```
+
+### Environment Configuration
+
+Create a local environment file:
+
+```powershell
+cd frontend
+Copy-Item .env.example .env.local
+```
+
+
+Configure the API base URL:
+
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+```
+
+Do not commit `.env.local` or other files containing local credentials.
+
+### Running the Application
+
+Start the backend from the repository root in Terminal 1:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+uvicorn backend.app.main:app --reload
+```
+
+The API runs at:
+
+```text
+http://127.0.0.1:8000
+```
+
+Start the frontend in Terminal 2:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+The frontend runs at:
+
+```text
+http://localhost:3000
+```
+
+Open the sales page:
+
+```text
+http://localhost:3000/sales
+```
+
+The backend must be running and configured with the intended repository before the frontend can retrieve sales data.
+
+### Frontend Testing
+
+The frontend uses Vitest, React Testing Library, and jsdom.
+
+Run the tests:
+
+```powershell
+cd frontend
+npm test
+```
+
+Current component tests cover:
+
+- Filter URL updates and filter restoration.
+- Pagination and query parameter preservation.
+- Clearing filters.
+- Loading skeleton rendering.
+- Sales table rendering.
+- Empty table state.
+- Indian number formatting in sales rows.
+
+### Frontend Quality Checks
+
+Run the following from `frontend/`:
+
+```powershell
+npm run typecheck
+npm run lint
+npm run format:check
+npm test
+npm run build
+npm audit
+```
+
+### Week 5 Validation
+
+The frontend is validated against the Week 5 acceptance requirements:
+
+| Requirement              | Expected result                     |
+| ------------------------ | ----------------------------------- |
+| Default sales page       | 5,418 total rows                    |
+| Default page size        | 50 rows                             |
+| Region filter: West      | 1,359 total rows                    |
+| URL persistence          | Filters restored after reload       |
+| January 2030 date range  | `No sales match these filters`      |
+| API unavailable          | Friendly error state and Retry      |
+| Loading                  | Skeleton displayed while data loads |
+| Responsive layout        | 375px, 768px, and 1280px            |
+| TypeScript               | No type errors                      |
+| Automated tests          | 10/10 passed                        |
+| Production build         | Successful                          |
+| npm audit                | 0 vulnerabilities                   |
+| Lighthouse accessibility | **100/100**                         |
+
+### Screenshots and Accessibility Report
+
+The responsive frontend was verified at three viewport widths:
+
+| Viewport         | Screenshot                                |
+| ---------------- | ----------------------------------------- |
+| Desktop (1280px) | `docs/screenshots/week5-desktop-1280.png` |
+| Tablet (768px)   | `docs/screenshots/week5-tablet-768.png`   |
+| Mobile (375px)   | `docs/screenshots/week5-mobile-375.png`   |
+
+The Lighthouse accessibility audit achieved a score of **100/100**.
+
+Full report: `docs/screenshots/week5-lighthouse.html`
+
+Automated accessibility checks passed. Manual accessibility checks should also be performed because Lighthouse cannot verify every accessibility requirement.
+
+The frontend uses the existing Sales Analytics API and does not implement authentication, role-based access control, AI chat, or additional dashboards as part of Week 5.
