@@ -1,6 +1,8 @@
 from datetime import date
 from typing import Any
 
+import pandas as pd
+
 from ..repositories.sales_repository import SalesRepository
 
 
@@ -45,7 +47,9 @@ class SalesService:
         page_data = filtered_data.iloc[start:end]
 
         items = page_data.copy()
-        items["Invoice Date"] = items["Invoice Date"].dt.strftime("%Y-%m-%d")
+        items["Invoice Date"] = pd.to_datetime(items["Invoice Date"]).dt.strftime(
+            "%Y-%m-%d"
+        )
 
         items = items.astype(object).where(items.notna(), None)
 
