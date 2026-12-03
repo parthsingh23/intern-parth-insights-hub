@@ -10,6 +10,7 @@ type AppShellProps = {
 
 const navigationItems = [
   { label: 'Home', href: '/' },
+  { label: 'Dashboard', href: '/dashboard' },
   { label: 'Sales', href: '/sales' },
 ];
 
@@ -27,7 +28,7 @@ export default function AppShell({ children }: AppShellProps) {
 
       <div className="app-body">
         <aside>
-          <nav>
+          <nav aria-label="Main navigation">
             <ul>
               {navigationItems.map((item) => (
                 <li key={item.href}>
@@ -39,9 +40,7 @@ export default function AppShell({ children }: AppShellProps) {
                   </Link>
                 </li>
               ))}
-              <li>
-                <span>Dashboard</span>
-              </li>
+
               <li>
                 <span>Login</span>
               </li>
