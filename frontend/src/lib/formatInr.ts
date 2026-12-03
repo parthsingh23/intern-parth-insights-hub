@@ -35,3 +35,21 @@ export function formatInr(amount: number): string {
 
   return result;
 }
+
+export function formatCompactInr(amount: number): string {
+  const absoluteAmount = Math.abs(amount);
+
+  let formatted: string;
+
+  if (absoluteAmount >= 1_00_00_000) {
+    formatted = `${(absoluteAmount / 1_00_00_000).toFixed(2)} Cr`;
+  } else if (absoluteAmount >= 1_00_000) {
+    formatted = `${(absoluteAmount / 1_00_000).toFixed(2)} L`;
+  } else if (absoluteAmount >= 1_000) {
+    formatted = `${(absoluteAmount / 1_000).toFixed(2)} K`;
+  } else {
+    formatted = absoluteAmount.toFixed(2);
+  }
+
+  return amount < 0 ? `-₹${formatted}` : `₹${formatted}`;
+}
