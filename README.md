@@ -1161,7 +1161,6 @@ cd frontend
 Copy-Item .env.example .env.local
 ```
 
-
 Configure the API base URL:
 
 ```env
@@ -1278,3 +1277,197 @@ Full report: `docs/screenshots/week5-lighthouse.html`
 Automated accessibility checks passed. Manual accessibility checks should also be performed because Lighthouse cannot verify every accessibility requirement.
 
 The frontend uses the existing Sales Analytics API and does not implement authentication, role-based access control, AI chat, or additional dashboards as part of Week 5.
+
+---
+
+# Week 6: Sales Analytics Dashboard
+
+## Overview
+
+Week 6 focuses on building an interactive sales analytics dashboard using the existing FastAPI backend and Next.js frontend.
+
+The objective is to transform secondary sales records into business-level metrics and visual insights, helping users monitor overall performance, understand regional contributions, and identify leading products.
+
+The implementation includes:
+
+1. KPI aggregation through a dedicated `/kpis` API endpoint.
+2. Previous-period comparisons for key performance indicators.
+3. Sales summary aggregation with support for grouped analytical results.
+4. Interactive dashboard visualizations using Recharts.
+5. Monthly sales trend analysis.
+6. Regional sales contribution analysis.
+7. Top 10 SKU analysis by sales value.
+8. Shared filters for region, brand, channel, return status, and date range.
+9. Date range presets, including Last 3 Months and FY 2025-26.
+10. URL-based filter persistence across dashboard views.
+11. Responsive dashboard layouts and loading, error, and empty states.
+12. Automated backend and frontend testing.
+
+## Dashboard Features
+
+### KPI Cards
+
+The dashboard displays key business metrics:
+
+| KPI               | Description                                             |
+| ----------------- | ------------------------------------------------------- |
+| Net Sales         | Total net sales value for the selected filters          |
+| Return Percentage | Returns expressed as a percentage of sales              |
+| Distributors      | Number of distributors represented in the filtered data |
+| Quantity Sold     | Total quantity sold                                     |
+
+KPI cards also display comparisons against the previous equivalent period, helping users understand changes in performance rather than viewing isolated figures.
+
+### Sales Visualizations
+
+The dashboard includes the following analytical views:
+
+| Visualization               | Purpose                                                       |
+| --------------------------- | ------------------------------------------------------------- |
+| Monthly Sales Trend         | Tracks changes in sales performance over time                 |
+| Regional Sales Contribution | Compares sales performance across regions                     |
+| Top 10 SKUs                 | Identifies the highest-performing products by net sales value |
+
+The visualizations respond to the active dashboard filters.
+
+## Filtering and Date Comparisons
+
+The dashboard uses a shared filtering system for:
+
+- Region
+- Brand
+- Channel
+- Return status
+- Date range
+
+Users can select predefined date ranges or specify a custom range.
+
+Available date presets include:
+
+- Last 3 Months
+- FY 2025-26
+
+Filter selections are synchronized with URL query parameters. This allows users to reload or share a filtered dashboard without losing the selected criteria.
+
+The dashboard also calculates the previous equivalent period for KPI comparisons.
+
+## API Integration
+
+Week 6 extends the existing Sales Analytics API with a dedicated KPI endpoint.
+
+| Method | Endpoint         | Description                                                              |
+| ------ | ---------------- | ------------------------------------------------------------------------ |
+| GET    | `/kpis`          | Returns key sales performance indicators and previous-period comparisons |
+| GET    | `/sales/summary` | Returns aggregated sales metrics and grouped analytical results          |
+
+The frontend consumes these endpoints through the shared API client. API response types are maintained using the generated OpenAPI schema.
+
+## Frontend Architecture
+
+The dashboard is implemented within the existing Next.js application.
+
+The main dashboard route is:
+
+```text
+http://localhost:3000/dashboard
+```
+
+The implementation uses:
+
+- **Next.js:** Application routing and frontend rendering.
+- **TypeScript:** Type-safe components and API integration.
+- **Tailwind CSS and custom CSS:** Responsive interface styling.
+- **Recharts:** Interactive data visualizations.
+- **Vitest and React Testing Library:** Component and utility testing.
+
+The existing `/sales` page remains available for record-level exploration, while `/dashboard` provides an aggregated view of business performance.
+
+## Running the Dashboard
+
+Start the backend from the repository root:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+uvicorn backend.app.main:app --reload
+```
+
+The API runs at:
+
+```text
+http://127.0.0.1:8000
+```
+
+Start the frontend in a separate terminal:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Open the dashboard:
+
+```text
+http://localhost:3000/dashboard
+```
+
+The sales records page is available at:
+
+```text
+http://localhost:3000/sales
+```
+
+## Testing and Validation
+
+The Week 6 implementation includes automated backend and frontend tests.
+
+### Backend
+
+The backend test suite covers API behavior, KPI calculations, repository implementations, and analytical aggregation.
+
+Run:
+
+```powershell
+python -m pytest backend/tests/ -v
+```
+
+### Frontend
+
+The frontend uses Vitest and React Testing Library.
+
+Run:
+
+```powershell
+cd frontend
+npm test
+npm run lint
+npm run build
+```
+
+### Week 6 Validation Results
+
+The implementation was validated with the following results:
+
+| Check                     |     Result |
+| ------------------------- | ---------: |
+| Backend tests             |  51 passed |
+| Frontend tests            |  45 passed |
+| ESLint                    |     Passed |
+| Production build          | Successful |
+| Git diff whitespace check |     Passed |
+
+### Baseline Dataset Metrics
+
+The dashboard's full-dataset baseline provides the following reference values:
+
+| Metric            |                 Result |
+| ----------------- | ---------------------: |
+| Net Sales         | Approximately ₹6.10 Cr |
+| Total Quantity    |                568,254 |
+| Distributors      |                     24 |
+| Return Percentage |    Approximately 0.31% |
+
+These figures represent the unfiltered dataset. Applying dashboard filters changes the displayed metrics and visualizations.
+
+## Week 6 Outcome
+
+Week 6 extends the record-oriented sales application into an interactive analytics dashboard. Users can move from individual sales records to aggregated business metrics, compare performance across periods, and explore regional and product-level trends through a common filtering interface.
