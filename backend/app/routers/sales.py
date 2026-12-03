@@ -5,6 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from ..schemas.sales import (
     DistributorItem,
     ErrorResponse,
+    SalesFilters,
+    SalesKPI,
     SalesQuery,
     SalesResponse,
     SalesSummary,
@@ -65,6 +67,43 @@ def get_sales(
 
 
 @router.get(
+    "/kpis",
+    response_model=SalesKPI,
+    summary="Get sales KPIs",
+    description="Calculate sales KPIs using optional sales filters.",
+    responses={
+        404: {
+            "model": ErrorResponse,
+            "description": "The supplied SKU code does not exist.",
+        },
+        422: {
+            "model": ErrorResponse,
+            "description": "Invalid query parameters.",
+        },
+    },
+)
+def get_sales_kpis(
+    query: Annotated[SalesFilters, Query()],
+    service: Annotated[SalesService, Depends(get_sales_service)],
+) -> dict:
+    if query.sku_code is not None and not service.has_sku(query.sku_code):
+        raise HTTPException(
+            status_code=404,
+            detail=f"Unknown sku_code: {query.sku_code}",
+        )
+
+    filters = query.model_dump()
+
+    if query.region is not None:
+        filters["region"] = query.region.value
+
+    if query.channel is not None:
+        filters["channel"] = query.channel.value
+
+    return service.get_kpis(**filters)
+
+
+@router.get(
     "/sales/summary",
     response_model=SalesSummary,
     summary="Get sales summary",
@@ -94,7 +133,7 @@ def get_sales_summary(
             detail=f"Unknown sku_code: {query.sku_code}",
         )
 
-    filters = query.model_dump(exclude={"group_by"})
+    filters = query.model_dump(exclude={"group_by", "limit", "order"})
 
     if query.region is not None:
         filters["region"] = query.region.value
@@ -107,6 +146,8 @@ def get_sales_summary(
     return service.get_summary(
         **filters,
         group_by=group_by,
+        limit=query.limit,
+        order=query.order,
     )
 
 
