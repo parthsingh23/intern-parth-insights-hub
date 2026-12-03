@@ -382,6 +382,40 @@
               ],
               "title": "Is Return"
             }
+          },
+          {
+            "name": "compare_date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Compare Date From"
+            }
+          },
+          {
+            "name": "compare_date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Compare Date To"
+            }
           }
         ],
         "responses": {
@@ -813,6 +847,56 @@
         ],
         "title": "GroupBy"
       },
+      "PreviousPeriodKPI": {
+        "properties": {
+          "net_sales": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Sales"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "return_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Pct"
+          },
+          "active_distributors": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Distributors"
+          }
+        },
+        "type": "object",
+        "title": "PreviousPeriodKPI"
+      },
       "Region": {
         "type": "string",
         "enum": [
@@ -944,6 +1028,16 @@
           "active_skus": {
             "type": "integer",
             "title": "Active Skus"
+          },
+          "previous_period": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousPeriodKPI"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
