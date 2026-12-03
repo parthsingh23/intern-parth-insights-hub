@@ -57,6 +57,8 @@ class SalesQuery(SalesFilters):
 
 class SalesSummaryQuery(SalesFilters):
     group_by: GroupBy | None = None
+    limit: int | None = Field(default=None, ge=1, le=100)
+    order: str = Field(default="desc", pattern="^(asc|desc)$")
 
 
 class SalesItem(BaseModel):
@@ -95,6 +97,16 @@ class SalesSummary(BaseModel):
     quantity: float
     row_count: int
     groups: list[SalesSummaryGroup] | None = None
+
+
+class SalesKPI(BaseModel):
+    net_sales: float
+    gross_sales: float
+    returns_value: float
+    quantity: float
+    return_pct: float
+    active_distributors: int
+    active_skus: int
 
 
 class SKUItem(BaseModel):
