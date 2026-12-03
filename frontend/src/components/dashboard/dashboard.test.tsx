@@ -181,4 +181,100 @@ describe('Dashboard components', () => {
       screen.getAllByText('No data available for the selected filters.'),
     ).toHaveLength(4);
   });
+
+  it('shows a negative sales comparison without a redundant minus sign', () => {
+    const comparisonKpis = {
+      ...mockKpis,
+      net_sales: 1000,
+      previous_period: {
+        net_sales: 1200,
+        quantity: 100,
+        return_pct: 0.27,
+        active_distributors: 10,
+      },
+    };
+
+    render(<KpiGrid kpis={comparisonKpis} />);
+
+    const salesCard = screen.getByText('Net Sales').closest('article');
+
+    expect(salesCard?.textContent).toContain('↓');
+    expect(salesCard?.textContent).toContain('16.7%');
+    expect(salesCard?.textContent).not.toContain('--');
+  });
+
+  it('shows a positive sales comparison', () => {
+    const comparisonKpis = {
+      ...mockKpis,
+      net_sales: 1200,
+      previous_period: {
+        net_sales: 1000,
+        quantity: 100,
+        return_pct: 0.27,
+        active_distributors: 10,
+      },
+    };
+
+    render(<KpiGrid kpis={comparisonKpis} />);
+
+    const salesCard = screen.getByText('Net Sales').closest('article');
+
+    expect(salesCard?.textContent).toContain('↑');
+    expect(salesCard?.textContent).toContain('20.0%');
+  });
+
+  it('shows zero change when the KPI is unchanged', () => {
+    const comparisonKpis = {
+      ...mockKpis,
+      net_sales: 1000,
+      previous_period: {
+        net_sales: 1000,
+        quantity: 100,
+        return_pct: 0.27,
+        active_distributors: 10,
+      },
+    };
+
+    render(<KpiGrid kpis={comparisonKpis} />);
+
+    const salesCard = screen.getByText('Net Sales').closest('article');
+
+    expect(salesCard?.textContent).toContain('→');
+    expect(salesCard?.textContent).toContain('0.0%');
+  });
+
+  it('shows a favourable downward return-rate comparison', () => {
+    const comparisonKpis = {
+      ...mockKpis,
+      return_pct: 0.18,
+      previous_period: {
+        net_sales: 1000,
+        quantity: 100,
+        return_pct: 0.27,
+        active_distributors: 10,
+      },
+    };
+
+    render(<KpiGrid kpis={comparisonKpis} />);
+
+    const returnCard = screen.getByText('Return Rate').closest('article');
+
+    expect(returnCard?.textContent).toContain('↓');
+    expect(returnCard?.textContent).toContain('0.09 pp');
+
+    const comparisonElement = returnCard?.querySelector('div.mt-3');
+
+    expect(comparisonElement).toHaveClass('text-green-600');
+  });
+
+  it('shows no previous-period data when comparison data is unavailable', () => {
+    const comparisonKpis = {
+      ...mockKpis,
+      previous_period: null,
+    };
+
+    render(<KpiGrid kpis={comparisonKpis} />);
+
+    expect(screen.getAllByText('No previous-period data')).toHaveLength(4);
+  });
 });
