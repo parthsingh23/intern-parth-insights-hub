@@ -28,11 +28,6 @@ describe('isValidSalesDate', () => {
     expect(isValidSalesDate('2024-12-31')).toBe(false);
   });
 
-  it('rejects dates after the dataset range', () => {
-    expect(isValidSalesDate('2026-09-29')).toBe(false);
-    expect(isValidSalesDate('2027-01-01')).toBe(false);
-  });
-
   it('rejects impossible calendar dates', () => {
     expect(isValidSalesDate('2025-02-30')).toBe(false);
     expect(isValidSalesDate('2025-04-31')).toBe(false);
@@ -54,5 +49,15 @@ describe('isValidSalesDate', () => {
   it('rejects non-date values', () => {
     expect(isValidSalesDate('hello')).toBe(false);
     expect(isValidSalesDate('null')).toBe(false);
+  });
+
+  it('accepts inclusive filter boundaries after the last transaction', () => {
+    expect(isValidSalesDate('2026-09-29')).toBe(true);
+    expect(isValidSalesDate('2026-09-30')).toBe(true);
+  });
+
+  it('rejects dates after the maximum filter boundary', () => {
+    expect(isValidSalesDate('2026-10-01')).toBe(false);
+    expect(isValidSalesDate('2027-01-01')).toBe(false);
   });
 });

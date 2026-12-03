@@ -50,6 +50,27 @@ class SalesFilters(BaseModel):
         return self
 
 
+class KpisQuery(SalesFilters):
+    compare_date_from: date | None = None
+    compare_date_to: date | None = None
+
+    @model_validator(mode="after")
+    def validate_comparison_date_range(self):
+        if (self.compare_date_from is None) != (self.compare_date_to is None):
+            raise ValueError(
+                "Both compare_date_from and compare_date_to must be provided"
+            )
+
+        if (
+            self.compare_date_from is not None
+            and self.compare_date_to is not None
+            and self.compare_date_from > self.compare_date_to
+        ):
+            raise ValueError("compare_date_from cannot be later than compare_date_to")
+
+        return self
+
+
 class SalesQuery(SalesFilters):
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=50, ge=1, le=200)
@@ -57,6 +78,8 @@ class SalesQuery(SalesFilters):
 
 class SalesSummaryQuery(SalesFilters):
     group_by: GroupBy | None = None
+    limit: int | None = Field(default=None, ge=1, le=100)
+    order: str = Field(default="desc", pattern="^(asc|desc)$")
 
 
 class SalesItem(BaseModel):
@@ -88,6 +111,7 @@ class SalesSummaryGroup(BaseModel):
     net_value: float
     quantity: float
     row_count: int
+    display_name: str | None = None
 
 
 class SalesSummary(BaseModel):
@@ -95,6 +119,25 @@ class SalesSummary(BaseModel):
     quantity: float
     row_count: int
     groups: list[SalesSummaryGroup] | None = None
+
+
+class PreviousPeriodKPI(BaseModel):
+    net_sales: float | None = None
+    quantity: float | None = None
+    return_pct: float | None = None
+    active_distributors: int | None = None
+
+
+class SalesKPI(BaseModel):
+    net_sales: float
+    gross_sales: float
+    returns_value: float
+    quantity: float
+    return_pct: float
+    active_distributors: int
+    active_skus: int
+
+    previous_period: PreviousPeriodKPI | None = None
 
 
 class SKUItem(BaseModel):

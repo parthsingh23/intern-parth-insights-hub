@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from decimal import Decimal
 from typing import Any
 
 import pandas as pd
@@ -113,6 +114,8 @@ class SalesRepository:
         self,
         filters: dict[str, Any] | None = None,
         group_by: str | None = None,
+        limit: int | None = None,
+        order: str = "desc",
     ) -> dict[str, Any]:
 
         filtered_data = self.filter(**(filters or {}))
@@ -139,15 +142,27 @@ class SalesRepository:
         else:
             grouping_data = filtered_data
 
+        aggregations = {
+            "net_value": ("Net Value (INR)", "sum"),
+            "quantity": ("Qty", "sum"),
+            "row_count": ("Invoice No", "size"),
+        }
+
+        if group_by == "sku":
+            aggregations["display_name"] = ("SKU Name", "first")
+
         grouped = (
             grouping_data.groupby(group_column, dropna=False)
-            .agg(
-                net_value=("Net Value (INR)", "sum"),
-                quantity=("Qty", "sum"),
-                row_count=("Invoice No", "size"),
-            )
+            .agg(**aggregations)
             .reset_index()
         )
+
+        grouped = grouped.sort_values(
+            by=["net_value", group_column], ascending=[order == "asc", True]
+        )
+
+        if limit is not None:
+            grouped = grouped.head(limit)
 
         result["groups"] = [
             {
@@ -155,11 +170,58 @@ class SalesRepository:
                 "net_value": round(float(row["net_value"]), 2),
                 "quantity": float(row["quantity"]),
                 "row_count": int(row["row_count"]),
+                **(
+                    {"display_name": str(row["display_name"])}
+                    if group_by == "sku"
+                    else {}
+                ),
             }
             for _, row in grouped.iterrows()
         ]
 
         return result
+
+    def aggregate_kpis(
+        self,
+        filters: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        filtered_data = self.filter(**(filters or {}))
+
+        return_mask = filtered_data["is_return"]
+        sales_mask = ~return_mask
+        gross_sales = sum(
+            (
+                Decimal(str(value))
+                for value in filtered_data.loc[sales_mask, "Net Value (INR)"]
+            ),
+            Decimal("0.00"),
+        )
+        returns_value = abs(
+            sum(
+                (
+                    Decimal(str(value))
+                    for value in filtered_data.loc[return_mask, "Net Value (INR)"]
+                ),
+                Decimal("0.00"),
+            )
+        )
+        net_sales = gross_sales - returns_value
+        quantity = float(filtered_data["Qty"].sum())
+        return_pct = (
+            (returns_value / gross_sales) * Decimal("100")
+            if gross_sales != 0
+            else Decimal("0.00")
+        )
+        return {
+            "net_sales": round(net_sales, 2),
+            "gross_sales": round(gross_sales, 2),
+            "returns_value": round(returns_value, 2),
+            "quantity": quantity,
+            "return_pct": round(return_pct, 2),
+            "active_distributors": int(filtered_data["Dist Code"].nunique()),
+            "active_skus": int(filtered_data["SKU Code"].nunique()),
+            "row_count": len(filtered_data),
+        }
 
     def get_regions(self) -> list[str]:
         return sorted(self._data["Region"].dropna().unique().tolist())
