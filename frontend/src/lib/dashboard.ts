@@ -7,6 +7,8 @@ import {
   type SalesSummaryResponse,
 } from './api';
 
+import { getPreviousDateRange } from './date-utils';
+
 export const REGION_OPTIONS = ['North', 'South', 'East', 'West'];
 
 export type DashboardFilters = {
@@ -61,7 +63,9 @@ export function parseDashboardFilters(
   return filters;
 }
 
-function toApiFilters(filters: DashboardFilters): KpisQuery {
+function toApiFilters(
+  filters: DashboardFilters,
+): Omit<KpisQuery, 'compare_date_from' | 'compare_date_to'> {
   return {
     region: filters.region as KpisQuery['region'],
     brand: filters.brand,
@@ -70,6 +74,16 @@ function toApiFilters(filters: DashboardFilters): KpisQuery {
     date_to: filters.date_to,
     is_return:
       filters.is_return === undefined ? undefined : filters.is_return === 'true',
+  };
+}
+
+function toKpiFilters(filters: DashboardFilters): KpisQuery {
+  const previousPeriod = getPreviousDateRange(filters.date_from, filters.date_to);
+
+  return {
+    ...toApiFilters(filters),
+    compare_date_from: previousPeriod?.dateFrom,
+    compare_date_to: previousPeriod?.dateTo,
   };
 }
 
@@ -89,7 +103,7 @@ function toSummaryFilters(
 export async function getDashboardData(
   filters: DashboardFilters,
 ): Promise<DashboardData> {
-  const kpiQuery = toApiFilters(filters);
+  const kpiQuery = toKpiFilters(filters);
 
   const brandOptionFilters = { ...filters };
   delete brandOptionFilters.brand;

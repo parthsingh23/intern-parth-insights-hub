@@ -4,7 +4,14 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import ClearFilters from './ClearFilters';
-import { isValidSalesDate, MAX_SALES_DATE, MIN_SALES_DATE } from '../lib/date-utils';
+import {
+  DATE_PRESETS,
+  getSelectedDatePreset,
+  isValidSalesDate,
+  MAX_FILTER_DATE,
+  MIN_SALES_DATE,
+  type DatePreset,
+} from '../lib/date-utils';
 
 type FilterBarProps = {
   regions: string[];
@@ -26,7 +33,7 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
 
   const isInvalidDateRange = Boolean(dateFrom && dateTo) && dateFrom > dateTo;
 
-  const fromDateMax = isValidSalesDate(dateTo) ? dateTo : MAX_SALES_DATE;
+  const fromDateMax = isValidSalesDate(dateTo) ? dateTo : MAX_FILTER_DATE;
 
   const toDateMin = isValidSalesDate(dateFrom) ? dateFrom : MIN_SALES_DATE;
 
@@ -108,11 +115,26 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
 
     if (!isValidSalesDate(value)) {
       setDateInputError(
-        `Choose a date between ${MIN_SALES_DATE} and ${MAX_SALES_DATE}.`,
+        `Choose a date between ${MIN_SALES_DATE} and ${MAX_FILTER_DATE}.`,
       );
     } else {
       setDateInputError('');
     }
+  }
+
+  function handlePresetChange(value: string) {
+    setDateInputError('');
+
+    if (!value) {
+      setDateFrom('');
+      setDateTo('');
+      return;
+    }
+
+    const preset = DATE_PRESETS[value as DatePreset];
+
+    setDateFrom(preset.dateFrom);
+    setDateTo(preset.dateTo);
   }
 
   function updateFilter(key: string, value: string) {
@@ -195,7 +217,22 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
           <option value="false">Non-returned</option>
         </select>
       </div>
-
+      <div className="filter-group">
+        <label htmlFor="date-preset">Date Range Preset</label>
+        <select
+          id="date-preset"
+          name="date-preset"
+          value={getSelectedDatePreset(dateFrom, dateTo)}
+          onChange={(event) => handlePresetChange(event.target.value)}
+        >
+          <option value="">Custom Range</option>
+          {Object.entries(DATE_PRESETS).map(([key, preset]) => (
+            <option key={key} value={key}>
+              {preset.label}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className="date-range-group">
         <div className="filter-group">
           <label htmlFor="date_from">From Date</label>
@@ -218,7 +255,7 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
             name="date_to"
             type="date"
             min={toDateMin}
-            max={MAX_SALES_DATE}
+            max={MAX_FILTER_DATE}
             value={dateTo}
             onChange={(event) => handleDateChange('to', event.target.value)}
             onBlur={(event) => handleDateBlur(event.target.value)}
