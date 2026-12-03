@@ -464,3 +464,101 @@ def test_sales_summary_limit_does_not_change_totals(client):
     # Only the number of returned groups should change.
     assert len(limited_data["groups"]) == 10
     assert len(full_data["groups"]) > 10
+
+
+def test_get_kpis_with_previous_period(client):
+    response = client.get(
+        "/kpis",
+        params={
+            "date_from": "2026-07-01",
+            "date_to": "2026-09-30",
+            "compare_date_from": "2026-04-01",
+            "compare_date_to": "2026-06-30",
+        },
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+    previous = data["previous_period"]
+
+    assert data["net_sales"] == pytest.approx(9898785.90)
+    assert previous["net_sales"] == pytest.approx(11324193.82)
+    assert previous["quantity"] == pytest.approx(105560)
+    assert previous["return_pct"] == pytest.approx(0.27)
+    assert previous["active_distributors"] == 24
+    assert "row_count" not in data
+
+
+def test_get_kpis_previous_period_without_data_returns_null(client):
+    response = client.get(
+        "/kpis",
+        params={
+            "date_from": "2025-04-01",
+            "date_to": "2026-03-31",
+            "compare_date_from": "2024-04-01",
+            "compare_date_to": "2025-03-31",
+        },
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["net_sales"] == pytest.approx(39761572.52)
+    assert data["previous_period"] is None
+    assert "row_count" not in data
+
+
+def test_get_kpis_requires_both_comparison_dates(client):
+    response = client.get(
+        "/kpis",
+        params={
+            "compare_date_from": "2026-04-01",
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_get_kpis_rejects_reversed_comparison_dates(client):
+    response = client.get(
+        "/kpis",
+        params={
+            "compare_date_from": "2026-06-30",
+            "compare_date_to": "2026-04-01",
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_get_kpis_comparison_respects_region_filter(client):
+    params = {
+        "date_from": "2026-07-01",
+        "date_to": "2026-09-30",
+        "compare_date_from": "2026-04-01",
+        "compare_date_to": "2026-06-30",
+    }
+
+    overall_response = client.get("/kpis", params=params)
+
+    regional_response = client.get(
+        "/kpis",
+        params={**params, "region": "West"},
+    )
+
+    assert overall_response.status_code == 200
+    assert regional_response.status_code == 200
+
+    overall_previous = overall_response.json()["previous_period"]
+    regional_previous = regional_response.json()["previous_period"]
+
+    assert regional_previous is not None
+    assert regional_previous["net_sales"] < overall_previous["net_sales"]
+    assert (
+        regional_previous["active_distributors"]
+        <= overall_previous["active_distributors"]
+    )

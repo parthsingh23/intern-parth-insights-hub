@@ -220,6 +220,7 @@ class SalesRepository:
             "return_pct": round(return_pct, 2),
             "active_distributors": int(filtered_data["Dist Code"].nunique()),
             "active_skus": int(filtered_data["SKU Code"].nunique()),
+            "row_count": len(filtered_data),
         }
 
     def get_regions(self) -> list[str]:
