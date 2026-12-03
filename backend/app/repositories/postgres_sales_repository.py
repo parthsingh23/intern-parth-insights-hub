@@ -151,13 +151,20 @@ class PostgresSalesRepository:
                     raise ValueError(f"Unsupported group_by value: {group_by}")
                 group_column = self._view.c[column_name]
 
-            grouped_statement = (
-                select(
-                    group_column.label("group"),
-                    net_value.label("net_value"),
-                    quantity.label("quantity"),
-                    row_count.label("row_count"),
+            selected_columns = [
+                group_column.label("group"),
+                net_value.label("net_value"),
+                quantity.label("quantity"),
+                row_count.label("row_count"),
+            ]
+
+            if group_by == "sku":
+                selected_columns.append(
+                    func.min(self._view.c["SKU Name"]).label("display_name")
                 )
+
+            grouped_statement = (
+                select(*selected_columns)
                 .where(*conditions)
                 .group_by(group_column)
                 .order_by(
@@ -181,6 +188,11 @@ class PostgresSalesRepository:
                     "net_value": round(float(row["net_value"]), 2),
                     "quantity": float(row["quantity"]),
                     "row_count": int(row["row_count"]),
+                    **(
+                        {"display_name": str(row["display_name"])}
+                        if group_by == "sku"
+                        else {}
+                    ),
                 }
                 for row in grouped_rows
             ]

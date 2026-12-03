@@ -142,13 +142,18 @@ class SalesRepository:
         else:
             grouping_data = filtered_data
 
+        aggregations = {
+            "net_value": ("Net Value (INR)", "sum"),
+            "quantity": ("Qty", "sum"),
+            "row_count": ("Invoice No", "size"),
+        }
+
+        if group_by == "sku":
+            aggregations["display_name"] = ("SKU Name", "first")
+
         grouped = (
             grouping_data.groupby(group_column, dropna=False)
-            .agg(
-                net_value=("Net Value (INR)", "sum"),
-                quantity=("Qty", "sum"),
-                row_count=("Invoice No", "size"),
-            )
+            .agg(**aggregations)
             .reset_index()
         )
 
@@ -165,6 +170,11 @@ class SalesRepository:
                 "net_value": round(float(row["net_value"]), 2),
                 "quantity": float(row["quantity"]),
                 "row_count": int(row["row_count"]),
+                **(
+                    {"display_name": str(row["display_name"])}
+                    if group_by == "sku"
+                    else {}
+                ),
             }
             for _, row in grouped.iterrows()
         ]

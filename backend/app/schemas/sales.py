@@ -90,6 +90,7 @@ class SalesSummaryGroup(BaseModel):
     net_value: float
     quantity: float
     row_count: int
+    display_name: str | None = None
 
 
 class SalesSummary(BaseModel):
