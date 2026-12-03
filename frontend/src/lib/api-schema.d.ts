@@ -210,6 +210,17 @@ export interface components {
      * @enum {string}
      */
     GroupBy: 'region' | 'state' | 'brand' | 'sku' | 'channel' | 'month';
+    /** PreviousPeriodKPI */
+    PreviousPeriodKPI: {
+      /** Net Sales */
+      net_sales?: number | null;
+      /** Quantity */
+      quantity?: number | null;
+      /** Return Pct */
+      return_pct?: number | null;
+      /** Active Distributors */
+      active_distributors?: number | null;
+    };
     /**
      * Region
      * @enum {string}
@@ -270,6 +281,7 @@ export interface components {
       active_distributors: number;
       /** Active Skus */
       active_skus: number;
+      previous_period?: components['schemas']['PreviousPeriodKPI'] | null;
     };
     /** SalesResponse */
     SalesResponse: {
@@ -417,6 +429,8 @@ export interface operations {
         date_from?: string | null;
         date_to?: string | null;
         is_return?: boolean | null;
+        compare_date_from?: string | null;
+        compare_date_to?: string | null;
       };
       header?: never;
       path?: never;
