@@ -7,6 +7,18 @@ export type SalesResponse =
 
 export type SalesItem = SalesResponse['items'][number];
 
+export type KpisQuery = NonNullable<paths['/kpis']['get']['parameters']['query']>;
+
+export type KpisResponse =
+  paths['/kpis']['get']['responses'][200]['content']['application/json'];
+
+export type SalesSummaryQuery = NonNullable<
+  paths['/sales/summary']['get']['parameters']['query']
+>;
+
+export type SalesSummaryResponse =
+  paths['/sales/summary']['get']['responses'][200]['content']['application/json'];
+
 export type RegionsResponse =
   paths['/regions']['get']['responses'][200]['content']['application/json'];
 
@@ -21,7 +33,9 @@ if (!API_BASE_URL) {
   );
 }
 
-export async function getSales(query: SalesQuery): Promise<SalesResponse> {
+const BASE_URL = API_BASE_URL.replace(/\/+$/, '');
+
+function buildQueryString(query: object): string {
   const params = new URLSearchParams();
 
   for (const [key, value] of Object.entries(query)) {
@@ -30,48 +44,47 @@ export async function getSales(query: SalesQuery): Promise<SalesResponse> {
     }
   }
 
-  const baseUrl = API_BASE_URL.replace(/\/+$/, '');
-  const url = `${baseUrl}/sales?${params.toString()}`;
+  return params.toString();
+}
+
+async function get<T>(endpoint: string, query?: object): Promise<T> {
+  const queryString = query ? buildQueryString(query) : '';
+
+  const url = queryString
+    ? `${BASE_URL}${endpoint}?${queryString}`
+    : `${BASE_URL}${endpoint}`;
 
   const response = await fetch(url, {
     method: 'GET',
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch sales: ${response.status} ${response.statusText}`);
+    throw new Error(
+      `Failed to fetch ${endpoint}: ${response.status} ${response.statusText}`,
+    );
   }
 
-  return (await response.json()) as SalesResponse;
+  return (await response.json()) as T;
+}
+
+export async function getSales(query: SalesQuery): Promise<SalesResponse> {
+  return get<SalesResponse>('/sales', query);
+}
+
+export async function getKpis(query: KpisQuery): Promise<KpisResponse> {
+  return get<KpisResponse>('/kpis', query);
+}
+
+export async function getSalesSummary(
+  query: SalesSummaryQuery,
+): Promise<SalesSummaryResponse> {
+  return get<SalesSummaryResponse>('/sales/summary', query);
 }
 
 export async function getRegions(): Promise<RegionsResponse> {
-  const url = `${API_BASE_URL.replace(/\/+$/, '')}/regions`;
-
-  const response = await fetch(url, {
-    method: 'GET',
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch regions: ${response.status} ${response.statusText}`,
-    );
-  }
-
-  return (await response.json()) as RegionsResponse;
+  return get<RegionsResponse>('/regions');
 }
 
 export async function getBrands(): Promise<BrandsResponse> {
-  const url = `${API_BASE_URL.replace(/\/+$/, '')}/brands`;
-
-  const response = await fetch(url, {
-    method: 'GET',
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch brands: ${response.status} ${response.statusText}`,
-    );
-  }
-
-  return (await response.json()) as BrandsResponse;
+  return get<BrandsResponse>('/brands');
 }
