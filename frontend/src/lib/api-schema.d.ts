@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+  '/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Root */
+    get: operations['read_root__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -33,6 +50,26 @@ export interface paths {
      * @description Retrieve sales records with optional filters and pagination. The maximum page size is 200.
      */
     get: operations['get_sales_sales_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/kpis': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get sales KPIs
+     * @description Calculate sales KPIs using optional sales filters.
+     */
+    get: operations['get_sales_kpis_kpis_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -217,6 +254,23 @@ export interface components {
       /** Is Return */
       is_return: boolean;
     };
+    /** SalesKPI */
+    SalesKPI: {
+      /** Net Sales */
+      net_sales: number;
+      /** Gross Sales */
+      gross_sales: number;
+      /** Returns Value */
+      returns_value: number;
+      /** Quantity */
+      quantity: number;
+      /** Return Pct */
+      return_pct: number;
+      /** Active Distributors */
+      active_distributors: number;
+      /** Active Skus */
+      active_skus: number;
+    };
     /** SalesResponse */
     SalesResponse: {
       /** Items */
@@ -249,6 +303,8 @@ export interface components {
       quantity: number;
       /** Row Count */
       row_count: number;
+      /** Display Name */
+      display_name?: string | null;
     };
   };
   responses: never;
@@ -259,6 +315,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  read_root__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+    };
+  };
   health_check_health_get: {
     parameters: {
       query?: never;
@@ -330,6 +406,53 @@ export interface operations {
       };
     };
   };
+  get_sales_kpis_kpis_get: {
+    parameters: {
+      query?: {
+        region?: components['schemas']['Region'] | null;
+        state?: string | null;
+        brand?: string | null;
+        sku_code?: string | null;
+        channel?: components['schemas']['Channel'] | null;
+        date_from?: string | null;
+        date_to?: string | null;
+        is_return?: boolean | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SalesKPI'];
+        };
+      };
+      /** @description The supplied SKU code does not exist. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Invalid query parameters. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   get_sales_summary_sales_summary_get: {
     parameters: {
       query?: {
@@ -342,6 +465,8 @@ export interface operations {
         date_to?: string | null;
         is_return?: boolean | null;
         group_by?: components['schemas']['GroupBy'] | null;
+        limit?: number | null;
+        order?: string;
       };
       header?: never;
       path?: never;
