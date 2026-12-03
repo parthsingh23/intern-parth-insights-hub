@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from ..schemas.sales import (
     DistributorItem,
     ErrorResponse,
-    SalesFilters,
+    KpisQuery,
     SalesKPI,
     SalesQuery,
     SalesResponse,
@@ -83,7 +83,7 @@ def get_sales(
     },
 )
 def get_sales_kpis(
-    query: Annotated[SalesFilters, Query()],
+    query: Annotated[KpisQuery, Query()],
     service: Annotated[SalesService, Depends(get_sales_service)],
 ) -> dict:
     if query.sku_code is not None and not service.has_sku(query.sku_code):
@@ -92,7 +92,7 @@ def get_sales_kpis(
             detail=f"Unknown sku_code: {query.sku_code}",
         )
 
-    filters = query.model_dump()
+    filters = query.model_dump(exclude={"compare_date_from", "compare_date_to"})
 
     if query.region is not None:
         filters["region"] = query.region.value
@@ -100,7 +100,31 @@ def get_sales_kpis(
     if query.channel is not None:
         filters["channel"] = query.channel.value
 
-    return service.get_kpis(**filters)
+    current_kpis = service.get_kpis(**filters)
+    current_kpis.pop("row_count", None)
+
+    if query.compare_date_from is None:
+        current_kpis["previous_period"] = None
+        return current_kpis
+
+    previous_filters = {
+        **filters,
+        "date_from": query.compare_date_from,
+        "date_to": query.compare_date_to,
+    }
+
+    previous_kpis = service.get_kpis(**previous_filters)
+    if previous_kpis["row_count"] == 0:
+        current_kpis["previous_period"] = None
+    else:
+        current_kpis["previous_period"] = {
+            "net_sales": previous_kpis["net_sales"],
+            "quantity": previous_kpis["quantity"],
+            "return_pct": previous_kpis["return_pct"],
+            "active_distributors": previous_kpis["active_distributors"],
+        }
+
+    return current_kpis
 
 
 @router.get(

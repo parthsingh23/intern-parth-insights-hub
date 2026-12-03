@@ -248,6 +248,7 @@ class PostgresSalesRepository:
             gross_sales_expr.label("gross_sales"),
             returns_value_expr.label("returns_value"),
             quantity_expr.label("quantity"),
+            func.count().label("row_count"),
             func.count(func.distinct(self._view.c["Dist Code"])).label(
                 "active_distributors"
             ),
@@ -275,6 +276,7 @@ class PostgresSalesRepository:
             "return_pct": round(return_pct, 2),
             "active_distributors": int(result["active_distributors"]),
             "active_skus": int(result["active_skus"]),
+            "row_count": int(result["row_count"]),
         }
 
     def get_regions(self) -> list[str]:
