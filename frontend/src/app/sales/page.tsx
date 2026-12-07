@@ -13,6 +13,22 @@ function isChannel(value: unknown): value is NonNullable<SalesQuery['channel']> 
   return ['General Trade', 'Chemist', 'Modern Trade'].includes(value as string);
 }
 
+function isSortBy(value: unknown): value is NonNullable<SalesQuery['sort_by']> {
+  return [
+    'date',
+    'distributor',
+    'sku',
+    'brand',
+    'channel',
+    'quantity',
+    'net_value',
+  ].includes(value as string);
+}
+
+function isSortOrder(value: unknown): value is NonNullable<SalesQuery['sort_order']> {
+  return value === 'asc' || value === 'desc';
+}
+
 type SalesPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
@@ -34,6 +50,8 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
         : params.is_return === 'false'
           ? false
           : undefined,
+    sort_by: isSortBy(params.sort_by) ? params.sort_by : undefined,
+    sort_order: isSortOrder(params.sort_order) ? params.sort_order : 'desc',
     page: Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1,
     page_size: 50,
   };
@@ -69,8 +87,16 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
   return (
     <main>
       <FilterBar regions={regions} brands={brands} />
+
       <h1>{total.toLocaleString('en-IN')} rows</h1>
-      <DataTable items={items} />
+
+      <DataTable
+        items={items}
+        sortBy={query.sort_by}
+        sortOrder={query.sort_order ?? 'desc'}
+        searchParams={params}
+      />
+
       <Pagination
         currentPage={query.page ?? 1}
         total={total}

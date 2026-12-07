@@ -210,6 +210,17 @@ export interface components {
      * @enum {string}
      */
     GroupBy: 'region' | 'state' | 'brand' | 'sku' | 'channel' | 'month';
+    /**
+     * SalesSortBy
+     * @enum {string}
+     */
+    SalesSortBy:
+      'date' | 'distributor' | 'sku' | 'brand' | 'channel' | 'quantity' | 'net_value';
+    /**
+     * SortOrder
+     * @enum {string}
+     */
+    SortOrder: 'asc' | 'desc';
     /** PreviousPeriodKPI */
     PreviousPeriodKPI: {
       /** Net Sales */
@@ -382,6 +393,8 @@ export interface operations {
         is_return?: boolean | null;
         page?: number;
         page_size?: number;
+        sort_by?: components['schemas']['SalesSortBy'] | null;
+        sort_order?: components['schemas']['SortOrder'];
       };
       header?: never;
       path?: never;
