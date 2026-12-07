@@ -26,6 +26,21 @@ class GroupBy(str, Enum):
     MONTH = "month"
 
 
+class SalesSortBy(str, Enum):
+    DATE = "date"
+    DISTRIBUTOR = "distributor"
+    SKU = "sku"
+    BRAND = "brand"
+    CHANNEL = "channel"
+    QUANTITY = "quantity"
+    NET_VALUE = "net_value"
+
+
+class SortOrder(str, Enum):
+    ASC = "asc"
+    DESC = "desc"
+
+
 class SalesFilters(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -74,6 +89,8 @@ class KpisQuery(SalesFilters):
 class SalesQuery(SalesFilters):
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=50, ge=1, le=200)
+    sort_by: SalesSortBy | None = None
+    sort_order: SortOrder = SortOrder.DESC
 
 
 class SalesSummaryQuery(SalesFilters):
@@ -84,6 +101,7 @@ class SalesSummaryQuery(SalesFilters):
 
 class SalesItem(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
+
     invoice_no: str = Field(alias="Invoice No")
     invoice_date: date = Field(alias="Invoice Date")
     region: str = Field(alias="Region")
@@ -143,12 +161,14 @@ class SalesKPI(BaseModel):
 class SKUItem(BaseModel):
     sku_code: str = Field(alias="SKU Code")
     sku_name: str = Field(alias="SKU Name")
+
     model_config = ConfigDict(populate_by_name=True)
 
 
 class DistributorItem(BaseModel):
     dist_code: str = Field(alias="Dist Code")
     distributor_name: str = Field(alias="Distributor Name")
+
     model_config = ConfigDict(populate_by_name=True)
 
 

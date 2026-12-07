@@ -562,3 +562,89 @@ def test_get_kpis_comparison_respects_region_filter(client):
         regional_previous["active_distributors"]
         <= overall_previous["active_distributors"]
     )
+
+
+def test_get_sales_sort_by_net_value_descending(client):
+    response = client.get(
+        "/sales",
+        params={"sort_by": "net_value", "sort_order": "desc", "page_size": 50},
+    )
+
+    assert response.status_code == 200
+
+    items = response.json()["items"]
+    values = [item["Net Value (INR)"] for item in items]
+
+    assert values == sorted(values, reverse=True)
+
+
+def test_get_sales_sort_by_quantity_ascending(client):
+    response = client.get(
+        "/sales",
+        params={"sort_by": "quantity", "sort_order": "asc", "page_size": 50},
+    )
+
+    assert response.status_code == 200
+
+    items = response.json()["items"]
+    quantities = [item["Qty"] for item in items]
+
+    assert quantities == sorted(quantities)
+
+
+def test_get_sales_sort_by_distributor_ascending(client):
+    response = client.get(
+        "/sales",
+        params={"sort_by": "distributor", "sort_order": "asc", "page_size": 50},
+    )
+
+    assert response.status_code == 200
+
+    items = response.json()["items"]
+    distributors = [item["Distributor Name"] for item in items]
+
+    assert distributors == sorted(distributors)
+
+
+def test_get_sales_sorting_is_applied_before_pagination(client):
+    first_page = client.get(
+        "/sales",
+        params={
+            "sort_by": "net_value",
+            "sort_order": "desc",
+            "page": 1,
+            "page_size": 1,
+        },
+    )
+
+    second_page = client.get(
+        "/sales",
+        params={
+            "sort_by": "net_value",
+            "sort_order": "desc",
+            "page": 2,
+            "page_size": 1,
+        },
+    )
+
+    assert first_page.status_code == 200
+    assert second_page.status_code == 200
+
+    first_value = first_page.json()["items"][0]["Net Value (INR)"]
+    second_value = second_page.json()["items"][0]["Net Value (INR)"]
+
+    assert first_value >= second_value
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"sort_by": "invoice_no"},
+        {"sort_order": "sideways"},
+    ],
+)
+def test_get_sales_rejects_invalid_sort_parameters(client, params):
+    response = client.get("/sales", params=params)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
