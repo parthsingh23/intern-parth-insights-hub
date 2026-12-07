@@ -24,9 +24,7 @@
     },
     "/health": {
       "get": {
-        "tags": [
-          "Health"
-        ],
+        "tags": ["Health"],
         "summary": "Health Check",
         "operationId": "health_check_health_get",
         "responses": {
@@ -49,9 +47,7 @@
     },
     "/sales": {
       "get": {
-        "tags": [
-          "Sales"
-        ],
+        "tags": ["Sales"],
         "summary": "Get sales records",
         "description": "Retrieve sales records with optional filters and pagination. The maximum page size is 200.",
         "operationId": "get_sales_sales_get",
@@ -208,6 +204,31 @@
               "default": 50,
               "title": "Page Size"
             }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SalesSortBy"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortOrder",
+              "default": "desc"
+            }
           }
         ],
         "responses": {
@@ -246,9 +267,7 @@
     },
     "/kpis": {
       "get": {
-        "tags": [
-          "Sales"
-        ],
+        "tags": ["Sales"],
         "summary": "Get sales KPIs",
         "description": "Calculate sales KPIs using optional sales filters.",
         "operationId": "get_sales_kpis_kpis_get",
@@ -454,9 +473,7 @@
     },
     "/sales/summary": {
       "get": {
-        "tags": [
-          "Sales"
-        ],
+        "tags": ["Sales"],
         "summary": "Get sales summary",
         "description": "Calculate sales totals using optional filters. Results can optionally be grouped by region, state, brand, SKU, channel, or month.",
         "operationId": "get_sales_summary_sales_summary_get",
@@ -673,9 +690,7 @@
     },
     "/regions": {
       "get": {
-        "tags": [
-          "Sales"
-        ],
+        "tags": ["Sales"],
         "summary": "List regions",
         "description": "Return all distinct sales regions.",
         "operationId": "get_regions_regions_get",
@@ -699,9 +714,7 @@
     },
     "/brands": {
       "get": {
-        "tags": [
-          "Sales"
-        ],
+        "tags": ["Sales"],
         "summary": "List brands",
         "description": "Return all distinct brands in the sales dataset.",
         "operationId": "get_brands_brands_get",
@@ -725,9 +738,7 @@
     },
     "/skus": {
       "get": {
-        "tags": [
-          "Sales"
-        ],
+        "tags": ["Sales"],
         "summary": "List SKUs",
         "description": "Return distinct SKU codes and their corresponding names.",
         "operationId": "get_skus_skus_get",
@@ -751,9 +762,7 @@
     },
     "/distributors": {
       "get": {
-        "tags": [
-          "Sales"
-        ],
+        "tags": ["Sales"],
         "summary": "List distributors",
         "description": "Return distinct distributor codes and their corresponding names.",
         "operationId": "get_distributors_distributors_get",
@@ -780,11 +789,7 @@
     "schemas": {
       "Channel": {
         "type": "string",
-        "enum": [
-          "General Trade",
-          "Chemist",
-          "Modern Trade"
-        ],
+        "enum": ["General Trade", "Chemist", "Modern Trade"],
         "title": "Channel"
       },
       "DistributorItem": {
@@ -799,10 +804,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "Dist Code",
-          "Distributor Name"
-        ],
+        "required": ["Dist Code", "Distributor Name"],
         "title": "DistributorItem"
       },
       "ErrorDetail": {
@@ -817,10 +819,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "code",
-          "message"
-        ],
+        "required": ["code", "message"],
         "title": "ErrorDetail"
       },
       "ErrorResponse": {
@@ -830,21 +829,12 @@
           }
         },
         "type": "object",
-        "required": [
-          "error"
-        ],
+        "required": ["error"],
         "title": "ErrorResponse"
       },
       "GroupBy": {
         "type": "string",
-        "enum": [
-          "region",
-          "state",
-          "brand",
-          "sku",
-          "channel",
-          "month"
-        ],
+        "enum": ["region", "state", "brand", "sku", "channel", "month"],
         "title": "GroupBy"
       },
       "PreviousPeriodKPI": {
@@ -899,12 +889,7 @@
       },
       "Region": {
         "type": "string",
-        "enum": [
-          "North",
-          "South",
-          "East",
-          "West"
-        ],
+        "enum": ["North", "South", "East", "West"],
         "title": "Region"
       },
       "SKUItem": {
@@ -919,10 +904,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "SKU Code",
-          "SKU Name"
-        ],
+        "required": ["SKU Code", "SKU Name"],
         "title": "SKUItem"
       },
       "SalesItem": {
@@ -1075,13 +1057,21 @@
           }
         },
         "type": "object",
-        "required": [
-          "items",
-          "page",
-          "page_size",
-          "total"
-        ],
+        "required": ["items", "page", "page_size", "total"],
         "title": "SalesResponse"
+      },
+      "SalesSortBy": {
+        "type": "string",
+        "enum": [
+          "date",
+          "distributor",
+          "sku",
+          "brand",
+          "channel",
+          "quantity",
+          "net_value"
+        ],
+        "title": "SalesSortBy"
       },
       "SalesSummary": {
         "properties": {
@@ -1113,11 +1103,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "net_value",
-          "quantity",
-          "row_count"
-        ],
+        "required": ["net_value", "quantity", "row_count"],
         "title": "SalesSummary"
       },
       "SalesSummaryGroup": {
@@ -1151,13 +1137,13 @@
           }
         },
         "type": "object",
-        "required": [
-          "group",
-          "net_value",
-          "quantity",
-          "row_count"
-        ],
+        "required": ["group", "net_value", "quantity", "row_count"],
         "title": "SalesSummaryGroup"
+      },
+      "SortOrder": {
+        "type": "string",
+        "enum": ["asc", "desc"],
+        "title": "SortOrder"
       }
     }
   }
