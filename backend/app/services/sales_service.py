@@ -133,6 +133,34 @@ class SalesService:
             "total": total,
         }
 
+    def get_sales_export(
+        self,
+        user: User,
+        region: str | None = None,
+        state: str | None = None,
+        brand: str | None = None,
+        sku_code: str | None = None,
+        channel: str | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
+        is_return: bool | None = None,
+    ) -> pd.DataFrame:
+        filters = self._apply_user_scope(
+            user,
+            {
+                "region": region,
+                "state": state,
+                "brand": brand,
+                "sku_code": sku_code,
+                "channel": channel,
+                "date_from": date_from,
+                "date_to": date_to,
+                "is_return": is_return,
+            },
+        )
+
+        return self.repository.filter(**filters)
+
     def get_summary(
         self,
         user: User,
