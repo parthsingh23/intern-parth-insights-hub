@@ -92,6 +92,65 @@ describe('Dashboard components', () => {
     expect(screen.getByText('₹6.10 Cr')).toHaveAttribute('title', '₹6,09,84,552.24');
   });
 
+  it('provides the Return Rate formula in an accessible tooltip', () => {
+    render(<KpiGrid kpis={mockKpis} />);
+
+    const infoButton = screen.getByRole('button', {
+      name: 'How is Return Rate calculated?',
+    });
+    const tooltip = screen.getByRole('tooltip');
+
+    expect(infoButton).toHaveAttribute('aria-describedby', 'return-rate-tooltip');
+    expect(tooltip).toHaveTextContent(
+      'Return Rate = (Returns Value / Gross Sales) × 100',
+    );
+    expect(tooltip).toHaveTextContent(
+      'Absolute total of Net Value (INR) for return transactions.',
+    );
+    expect(tooltip).toHaveTextContent(
+      'Total Net Value (INR) for non-return transactions.',
+    );
+    expect(tooltip).toHaveTextContent('If Gross Sales is zero, Return Rate is 0%.');
+  });
+
+  it('shows the Return Rate tooltip on hover', async () => {
+    const user = userEvent.setup();
+    render(<KpiGrid kpis={mockKpis} />);
+
+    const wrapper = screen.getByRole('button', {
+      name: 'How is Return Rate calculated?',
+    }).parentElement;
+    const tooltip = screen.getByRole('tooltip');
+
+    expect(tooltip).toHaveClass('kpi-tooltip-content');
+    await user.hover(wrapper!);
+    expect(wrapper).toHaveClass('kpi-tooltip-wrapper');
+  });
+
+  it('shows the Return Rate tooltip when the info button receives keyboard focus', async () => {
+    const user = userEvent.setup();
+    render(<KpiGrid kpis={mockKpis} />);
+
+    const infoButton = screen.getByRole('button', {
+      name: 'How is Return Rate calculated?',
+    });
+
+    await user.tab();
+    // The info button is the only interactive control in the KPI cards.
+    expect(infoButton).toHaveFocus();
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+  });
+
+  it('shows the calculation info button only for Return Rate', () => {
+    render(<KpiGrid kpis={mockKpis} />);
+
+    expect(
+      screen.getAllByRole('button', {
+        name: 'How is Return Rate calculated?',
+      }),
+    ).toHaveLength(1);
+  });
+
   it('renders chart table headers and data rows', () => {
     render(
       <ChartTable
