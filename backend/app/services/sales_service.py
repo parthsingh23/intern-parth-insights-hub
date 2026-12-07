@@ -22,6 +22,8 @@ class SalesService:
         is_return: bool | None = None,
         page: int = 1,
         page_size: int = 50,
+        sort_by: str | None = None,
+        sort_order: str = "desc",
     ) -> dict[str, Any]:
 
         filters = {
@@ -38,6 +40,29 @@ class SalesService:
         filtered_data = self.repository.filter(
             **{key: value for key, value in filters.items() if value is not None}
         )
+
+        sort_columns = {
+            "date": "Invoice Date",
+            "distributor": "Distributor Name",
+            "sku": "SKU Code",
+            "brand": "Brand",
+            "channel": "Channel",
+            "quantity": "Qty",
+            "net_value": "Net Value (INR)",
+        }
+
+        if sort_by is not None:
+            column = sort_columns.get(sort_by)
+
+            if column is None:
+                raise ValueError(f"Unsupported sort field: {sort_by}")
+
+            filtered_data = filtered_data.sort_values(
+                by=column,
+                ascending=(sort_order == "asc"),
+                kind="mergesort",
+                na_position="last",
+            )
 
         total = len(filtered_data)
 

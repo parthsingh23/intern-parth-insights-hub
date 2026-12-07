@@ -51,7 +51,7 @@ def get_sales(
             detail=f"Unknown sku_code: {query.sku_code}",
         )
 
-    filters = query.model_dump(exclude={"page", "page_size"})
+    filters = query.model_dump(exclude={"page", "page_size", "sort_by", "sort_order"})
 
     if query.region is not None:
         filters["region"] = query.region.value
@@ -63,6 +63,8 @@ def get_sales(
         **filters,
         page=query.page,
         page_size=query.page_size,
+        sort_by=query.sort_by.value if query.sort_by else None,
+        sort_order=query.sort_order.value,
     )
 
 
