@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from .repositories.postgres_sales_repository import PostgresSalesRepository
 from .repositories.sales_repository import SalesRepository
+from .routers.auth import router as auth_router
 from .routers.health import router as health_router
 from .routers.sales import router as sales_router
 from .services.sales_service import SalesService
@@ -90,3 +91,4 @@ async def http_exception_handler(
 
 app.include_router(health_router)
 app.include_router(sales_router)
+app.include_router(auth_router)
