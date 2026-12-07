@@ -1,3 +1,6 @@
+from datetime import datetime, timedelta, timezone
+
+import jwt
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import delete
@@ -6,7 +9,11 @@ from backend.app.database.session import SessionLocal
 from backend.app.main import app
 from backend.app.models.user import User
 from backend.app.rate_limiter import login_rate_limiter
-from backend.app.security import hash_password
+from backend.app.security import (
+    create_access_token,
+    get_jwt_settings,
+    hash_password,
+)
 
 
 @pytest.fixture
@@ -76,7 +83,9 @@ def test_login_rejects_incorrect_password(client, test_user_factory):
     response = client.post("/auth/login", json=credentials)
 
     assert response.status_code == 401
-    assert response.json()["error"]["message"] == ("Invalid username or password")
+    assert response.json()["error"]["message"] == (
+        "Invalid username or password. Please try again."
+    )
 
 
 def test_login_rejects_unknown_username(client):
@@ -89,7 +98,9 @@ def test_login_rejects_unknown_username(client):
     )
 
     assert response.status_code == 401
-    assert response.json()["error"]["message"] == ("Invalid username or password")
+    assert response.json()["error"]["message"] == (
+        "Invalid username or password. Please try again."
+    )
 
 
 def test_login_rejects_disabled_user(client, test_user_factory):
@@ -101,7 +112,10 @@ def test_login_rejects_disabled_user(client, test_user_factory):
     response = client.post("/auth/login", json=credentials)
 
     assert response.status_code == 403
-    assert response.json()["error"]["message"] == "Account is disabled"
+    assert response.json()["error"]["message"] == (
+        "Your account is disabled. Please contact your administrator."
+    )
+    assert "access_token" not in response.cookies
 
 
 def test_get_me_returns_authenticated_user(client, test_user_factory):
@@ -123,6 +137,68 @@ def test_get_me_rejects_missing_authentication(client):
 
     assert response.status_code == 401
     assert response.json()["error"]["message"] == "Authentication required"
+
+
+def test_get_me_rejects_tampered_token(
+    client,
+    test_user_factory,
+):
+    credentials = test_user_factory("test_tampered_token")
+
+    with SessionLocal() as db:
+        user = db.query(User).filter(User.username == credentials["username"]).one()
+        token = create_access_token(str(user.user_id))
+
+    header, payload, signature = token.split(".")
+
+    replacement = "A" if signature[0] != "A" else "B"
+    tampered_token = f"{header}.{payload}.{replacement}{signature[1:]}"
+
+    client.cookies.set("access_token", tampered_token)
+
+    response = client.get("/auth/me")
+
+    assert response.status_code == 401
+    assert response.json()["error"]["message"] == (
+        "Invalid or expired authentication token"
+    )
+
+
+def test_get_me_rejects_expired_token(
+    client,
+    test_user_factory,
+):
+    credentials = test_user_factory("test_expired_token")
+
+    with SessionLocal() as db:
+        user = db.query(User).filter(User.username == credentials["username"]).one()
+
+        user_id = user.user_id
+
+    secret_key, algorithm, _ = get_jwt_settings()
+
+    now = datetime.now(timezone.utc)
+
+    expired_payload = {
+        "sub": str(user_id),
+        "iat": now - timedelta(minutes=2),
+        "exp": now - timedelta(minutes=1),
+    }
+
+    expired_token = jwt.encode(
+        expired_payload,
+        secret_key,
+        algorithm=algorithm,
+    )
+
+    client.cookies.set("access_token", expired_token)
+
+    response = client.get("/auth/me")
+
+    assert response.status_code == 401
+    assert response.json()["error"]["message"] == (
+        "Invalid or expired authentication token"
+    )
 
 
 def test_login_blocks_sixth_attempt_within_one_minute(client):
@@ -163,3 +239,81 @@ def test_login_rate_limit_is_independent_per_username(client):
 
     assert blocked_response.status_code == 429
     assert independent_response.status_code == 401
+
+
+def test_login_failures_do_not_reveal_account_existence(
+    client,
+    test_user_factory,
+):
+    active_credentials = test_user_factory("test_consistent_active")
+    disabled_credentials = test_user_factory(
+        "test_consistent_disabled",
+        status="disabled",
+    )
+
+    wrong_password_response = client.post(
+        "/auth/login",
+        json={
+            "username": active_credentials["username"],
+            "password": "WrongPassword!123",
+        },
+    )
+
+    unknown_user_response = client.post(
+        "/auth/login",
+        json={
+            "username": "test_consistent_unknown",
+            "password": "WrongPassword!123",
+        },
+    )
+
+    disabled_user_response = client.post(
+        "/auth/login",
+        json=disabled_credentials,
+    )
+
+    for response in (
+        wrong_password_response,
+        unknown_user_response,
+    ):
+        assert response.status_code == 401
+        assert response.json()["error"]["message"] == (
+            "Invalid username or password. Please try again."
+        )
+        assert "access_token" not in response.cookies
+
+    assert disabled_user_response.status_code == 403
+    assert disabled_user_response.json()["error"]["message"] == (
+        "Your account is disabled. Please contact your administrator."
+    )
+    assert "access_token" not in disabled_user_response.cookies
+
+
+def test_successful_logins_do_not_consume_failure_limit(
+    client,
+    test_user_factory,
+):
+    credentials = test_user_factory("test_success_not_limited")
+
+    for _ in range(6):
+        response = client.post("/auth/login", json=credentials)
+        assert response.status_code == 200
+
+    invalid_credentials = {
+        "username": credentials["username"],
+        "password": "WrongPassword!123",
+    }
+
+    for _ in range(5):
+        response = client.post(
+            "/auth/login",
+            json=invalid_credentials,
+        )
+        assert response.status_code == 401
+
+    response = client.post(
+        "/auth/login",
+        json=invalid_credentials,
+    )
+
+    assert response.status_code == 429
