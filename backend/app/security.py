@@ -12,6 +12,10 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 password_hasher = PasswordHash.recommended()
 
+DUMMY_PASSWORD_HASH = password_hasher.hash(
+    "emami-authentication-dummy-password-not-a-real-account"
+)
+
 
 def hash_password(password: str) -> str:
     return password_hasher.hash(password)

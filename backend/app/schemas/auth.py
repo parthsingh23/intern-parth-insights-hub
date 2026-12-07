@@ -17,6 +17,7 @@ class AuthenticatedUser(BaseModel):
     region_scope: str | None
     brand_scope: str | None
     status: str
+    permissions: dict[str, bool]
 
 
 class LoginResponse(BaseModel):
