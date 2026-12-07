@@ -1,9 +1,11 @@
 from .brand import Brand
 from .distributor import Distributor
 from .region import Region
+from .role_permission import RolePermission
 from .sale import Sale
 from .sku import SKU
 from .state import State
+from .user import User
 
 __all__ = [
     "Region",
@@ -12,4 +14,6 @@ __all__ = [
     "Brand",
     "SKU",
     "Sale",
+    "RolePermission",
+    "User",
 ]
