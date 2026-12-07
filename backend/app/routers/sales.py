@@ -1,13 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
+from ..csv_safety import sanitize_csv_for_spreadsheet
 from ..dependencies import require_permission
 from ..models.user import User
 from ..schemas.sales import (
     DistributorItem,
     ErrorResponse,
     KpisQuery,
+    SalesFilters,
     SalesKPI,
     SalesQuery,
     SalesResponse,
@@ -20,6 +22,10 @@ from ..services.sales_service import SalesService
 router = APIRouter(tags=["Sales"])
 
 SalesUser = Annotated[User, Depends(require_permission("view_sales"))]
+ExportUser = Annotated[
+    User,
+    Depends(require_permission("export_data")),
+]
 
 
 def get_sales_service(request: Request) -> SalesService:
@@ -83,6 +89,47 @@ def get_sales(
         page_size=query.page_size,
         sort_by=query.sort_by.value if query.sort_by else None,
         sort_order=query.sort_order.value,
+    )
+
+
+@router.get(
+    "/sales/export.csv",
+    summary="Export sales records",
+    description=(
+        "Download all sales records matching the supplied filters. "
+        "Export permissions and user data scopes are enforced."
+    ),
+)
+def export_sales(
+    query: Annotated[SalesFilters, Query()],
+    service: Annotated[SalesService, Depends(get_sales_service)],
+    current_user: ExportUser,
+) -> Response:
+    filters = normalize_filters(query.model_dump())
+
+    if query.sku_code is not None and not service.has_sku(
+        query.sku_code,
+        current_user,
+        region=filters.get("region"),
+        brand=filters.get("brand"),
+    ):
+        raise HTTPException(
+            status_code=404,
+            detail=f"Unknown sku_code: {query.sku_code}",
+        )
+
+    data = service.get_sales_export(
+        user=current_user,
+        **filters,
+    )
+
+    safe_data = sanitize_csv_for_spreadsheet(data)
+    csv_content = safe_data.to_csv(index=False)
+
+    return Response(
+        content=csv_content,
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="sales_export.csv"'},
     )
 
 
