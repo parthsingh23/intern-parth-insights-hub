@@ -1,9 +1,11 @@
 import { getSales, getRegions, getBrands, type SalesQuery } from '../../lib/api';
+
 import DataTable from '../../components/DataTable';
 import FilterBar from '../../components/FilterBar';
 import ClearFilters from '../../components/ClearFilters';
 import Pagination from '../../components/Pagination';
 import { isValidSalesDate } from '../../lib/date-utils';
+import { requirePermission } from '../../lib/auth';
 
 function isRegion(value: unknown): value is NonNullable<SalesQuery['region']> {
   return ['North', 'South', 'East', 'West'].includes(value as string);
@@ -34,8 +36,9 @@ type SalesPageProps = {
 };
 
 export default async function SalesPage({ searchParams }: SalesPageProps) {
-  const params = await searchParams;
+  await requirePermission('view_sales');
 
+  const params = await searchParams;
   const requestedPage = Number(params.page);
 
   const query: SalesQuery = {
@@ -60,10 +63,10 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
     (query.date_from != null && !isValidSalesDate(query.date_from)) ||
     (query.date_to != null && !isValidSalesDate(query.date_to));
 
-  const [regions, brands] = await Promise.all([getRegions(), getBrands()]);
-
   const isInvalidDateRange =
     query.date_from != null && query.date_to != null && query.date_from > query.date_to;
+
+  const [regions, brands] = await Promise.all([getRegions(), getBrands()]);
 
   if (hasInvalidDate || isInvalidDateRange) {
     return (
@@ -82,11 +85,38 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
     );
   }
 
-  const { total, items } = await getSales(query);
+  const invalidRegion = query.region != null && !regions.includes(query.region);
+
+  const invalidBrand = query.brand != null && !brands.includes(query.brand);
+
+  const safeQuery: SalesQuery = {
+    ...query,
+    region: invalidRegion ? undefined : query.region,
+    brand: invalidBrand ? undefined : query.brand,
+  };
+
+  const { total, items } = await getSales(safeQuery);
 
   return (
     <main>
       <FilterBar regions={regions} brands={brands} />
+
+      {(invalidRegion || invalidBrand) && (
+        <section className="dashboard-filter-notice" role="status" aria-live="polite">
+          <strong className="dashboard-filter-notice-title">
+            Some filters were not applied
+          </strong>
+
+          <p>
+            {invalidRegion && invalidBrand
+              ? 'The selected region and brand are outside your assigned access scope or are invalid.'
+              : invalidRegion
+                ? 'The selected region is outside your assigned access scope or is invalid.'
+                : 'The selected brand is outside your assigned access scope or is invalid.'}{' '}
+            Showing data available to your account instead.
+          </p>
+        </section>
+      )}
 
       <h1>{total.toLocaleString('en-IN')} rows</h1>
 

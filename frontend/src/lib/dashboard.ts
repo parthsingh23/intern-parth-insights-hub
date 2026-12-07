@@ -1,6 +1,8 @@
 import {
   getKpis,
   getSalesSummary,
+  getRegions,
+  getBrands,
   type KpisQuery,
   type KpisResponse,
   type SalesSummaryQuery,
@@ -8,8 +10,6 @@ import {
 } from './api';
 
 import { getPreviousDateRange } from './date-utils';
-
-export const REGION_OPTIONS = ['North', 'South', 'East', 'West'];
 
 export type DashboardFilters = {
   region?: string;
@@ -26,7 +26,9 @@ export type DashboardData = {
   regionalSales: SalesSummaryResponse;
   topSkus: SalesSummaryResponse;
   brandSales: SalesSummaryResponse;
+  regions: string[];
   brandOptions: string[];
+  filterNotice: string | null;
 };
 
 const CHANNEL_OPTIONS = ['General Trade', 'Chemist', 'Modern Trade'];
@@ -47,10 +49,6 @@ export function parseDashboardFilters(
     date_to: getValue('date_to'),
     is_return: getValue('is_return'),
   };
-
-  if (!REGION_OPTIONS.includes(filters.region ?? '')) {
-    delete filters.region;
-  }
 
   if (!CHANNEL_OPTIONS.includes(filters.channel ?? '')) {
     delete filters.channel;
@@ -103,22 +101,41 @@ function toSummaryFilters(
 export async function getDashboardData(
   filters: DashboardFilters,
 ): Promise<DashboardData> {
-  const kpiQuery = toKpiFilters(filters);
+  const [regions, availableBrands] = await Promise.all([getRegions(), getBrands()]);
 
-  const brandOptionFilters = { ...filters };
-  delete brandOptionFilters.brand;
+  const safeFilters = { ...filters };
+  const invalidFilters: string[] = [];
+
+  if (safeFilters.region && !regions.includes(safeFilters.region)) {
+    invalidFilters.push('region');
+    delete safeFilters.region;
+  }
+
+  if (safeFilters.brand && !availableBrands.includes(safeFilters.brand)) {
+    invalidFilters.push('brand');
+    delete safeFilters.brand;
+  }
 
   const [kpis, monthlySales, regionalSales, topSkus, brandSales] = await Promise.all([
-    getKpis(kpiQuery),
-    getSalesSummary(toSummaryFilters(filters, 'month')),
-    getSalesSummary(toSummaryFilters(filters, 'region')),
-    getSalesSummary(toSummaryFilters(filters, 'sku', 10)),
-    getSalesSummary(toSummaryFilters(brandOptionFilters, 'brand')),
+    getKpis(toKpiFilters(safeFilters)),
+    getSalesSummary(toSummaryFilters(safeFilters, 'month')),
+    getSalesSummary(toSummaryFilters(safeFilters, 'region')),
+    getSalesSummary(toSummaryFilters(safeFilters, 'sku', 10)),
+    getSalesSummary(
+      toSummaryFilters(
+        {
+          ...safeFilters,
+          brand: undefined,
+        },
+        'brand',
+      ),
+    ),
   ]);
 
-  const brandOptions = Array.from(
-    new Set((brandSales.groups ?? []).map((item) => item.group)),
-  ).sort((a, b) => a.localeCompare(b));
+  const filterNotice =
+    invalidFilters.length > 0
+      ? `The selected ${invalidFilters.join(' and ')} filter is outside your access scope or is no longer available. Showing data for your permitted access.`
+      : null;
 
   return {
     kpis,
@@ -126,6 +143,8 @@ export async function getDashboardData(
     regionalSales,
     topSkus,
     brandSales,
-    brandOptions,
+    regions,
+    brandOptions: availableBrands,
+    filterNotice,
   };
 }
