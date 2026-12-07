@@ -1,3 +1,7 @@
+import 'server-only';
+import { redirect } from 'next/navigation';
+
+import { cookies } from 'next/headers';
 import type { paths } from './api-schema';
 
 export type SalesQuery = NonNullable<paths['/sales']['get']['parameters']['query']>;
@@ -25,7 +29,7 @@ export type RegionsResponse =
 export type BrandsResponse =
   paths['/brands']['get']['responses'][200]['content']['application/json'];
 
-const API_BASE_URL: string = process.env.NEXT_PUBLIC_API_URL ?? '';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 if (!API_BASE_URL) {
   throw new Error(
@@ -48,15 +52,30 @@ function buildQueryString(query: object): string {
 }
 
 async function get<T>(endpoint: string, query?: object): Promise<T> {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get('access_token')?.value;
+
   const queryString = query ? buildQueryString(query) : '';
 
   const url = queryString
     ? `${BASE_URL}${endpoint}?${queryString}`
     : `${BASE_URL}${endpoint}`;
 
+  const headers = new Headers();
+
+  if (accessToken) {
+    headers.set('Cookie', `access_token=${accessToken}`);
+  }
+
   const response = await fetch(url, {
     method: 'GET',
+    headers,
+    cache: 'no-store',
   });
+
+  if (response.status === 401) {
+    redirect('/login');
+  }
 
   if (!response.ok) {
     throw new Error(

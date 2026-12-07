@@ -1,11 +1,8 @@
 import type { Metadata } from 'next';
 
 import FilterBar from '../../components/FilterBar';
-import {
-  getDashboardData,
-  parseDashboardFilters,
-  REGION_OPTIONS,
-} from '../../lib/dashboard';
+import { requirePermission } from '../../lib/auth';
+import { getDashboardData, parseDashboardFilters } from '../../lib/dashboard';
 import KpiGrid from '../../components/dashboard/KpiGrid';
 import SalesCharts from '../../components/dashboard/SalesCharts';
 
@@ -20,10 +17,10 @@ type DashboardPageProps = {
 };
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
+  await requirePermission('view_dashboard');
+
   const resolvedSearchParams = await searchParams;
-
   const filters = parseDashboardFilters(resolvedSearchParams);
-
   const dashboard = await getDashboardData(filters);
 
   return (
@@ -39,7 +36,14 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
         </div>
       </section>
 
-      <FilterBar regions={REGION_OPTIONS} brands={dashboard.brandOptions} />
+      <FilterBar regions={dashboard.regions} brands={dashboard.brandOptions} />
+
+      {dashboard.filterNotice && (
+        <div className="dashboard-filter-notice" role="status">
+          <span className="dashboard-filter-notice-title">Filter adjusted</span>
+          <p>{dashboard.filterNotice}</p>
+        </div>
+      )}
 
       <section className="dashboard-content">
         <KpiGrid kpis={dashboard.kpis} />
