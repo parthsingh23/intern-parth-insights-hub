@@ -64,9 +64,7 @@ function getComparison(
   metadata: KpiMetadata,
 ) {
   const difference = currentValue - previousValue;
-
   const isUnchanged = difference === 0;
-
   const isPositive = metadata.higherIsBetter ? difference > 0 : difference < 0;
 
   const percentageChange =
@@ -97,9 +95,45 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
             ? null
             : getComparison(currentValue, previousValue, metadata);
 
+        const isReturnRate = metadata.key === 'return_pct';
+
         return (
           <article className="kpi-card" key={metadata.key}>
-            <p className="kpi-label">{metadata.label}</p>
+            <div className="kpi-label-row">
+              <p className="kpi-label">{metadata.label}</p>
+
+              {isReturnRate && (
+                <span className="kpi-tooltip-wrapper">
+                  <button
+                    type="button"
+                    className="kpi-info-button"
+                    aria-label="How is Return Rate calculated?"
+                    aria-describedby="return-rate-tooltip"
+                  >
+                    i
+                  </button>
+                  <span
+                    id="return-rate-tooltip"
+                    className="kpi-tooltip-content"
+                    role="tooltip"
+                  >
+                    <strong>Return Rate = (Returns Value / Gross Sales) × 100</strong>
+                    <span>
+                      <strong>Returns Value:</strong> Absolute total of Net Value (INR)
+                      for return transactions.
+                    </span>
+                    <span>
+                      <strong>Gross Sales:</strong> Total Net Value (INR) for non-return
+                      transactions.
+                    </span>
+                    <span>
+                      <strong>Zero denominator:</strong> If Gross Sales is zero, Return
+                      Rate is 0%.
+                    </span>
+                  </span>
+                </span>
+              )}
+            </div>
 
             <h2
               className="kpi-value"
