@@ -1,13 +1,42 @@
+from contextlib import ExitStack
+
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.app.database.session import SessionLocal
 from backend.app.main import app
+from backend.app.models.user import User
+from backend.app.security import create_access_token
 
 
 @pytest.fixture(scope="module")
 def client():
     with TestClient(app) as test_client:
+        with SessionLocal() as db:
+            user = db.query(User).filter(User.username == "nsh01").one()
+
+            token = create_access_token(str(user.user_id))
+
+        test_client.cookies.set("access_token", token)
+
         yield test_client
+
+
+@pytest.fixture
+def scoped_client():
+    with ExitStack() as stack:
+
+        def create_client(username: str):
+            test_client = stack.enter_context(TestClient(app))
+
+            with SessionLocal() as db:
+                user = db.query(User).filter(User.username == username).one()
+                token = create_access_token(str(user.user_id))
+
+            test_client.cookies.set("access_token", token)
+            return test_client
+
+        yield create_client
 
 
 def test_get_sales_default_pagination(client):
@@ -648,3 +677,72 @@ def test_get_sales_rejects_invalid_sort_parameters(client, params):
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_regional_manager_sees_only_assigned_region(scoped_client):
+    client = scoped_client("rm_north")
+
+    response = client.get("/sales/summary")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["row_count"] == 1316
+    assert data["net_value"] == pytest.approx(14621494.11)
+
+
+def test_brand_manager_sees_only_assigned_brand(scoped_client):
+    client = scoped_client("bm_navratna")
+
+    response = client.get("/sales/summary")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["row_count"] == 1181
+    assert data["net_value"] == pytest.approx(13977896.17)
+
+
+def test_user_with_region_and_brand_scope_gets_intersection(scoped_client):
+    client = scoped_client("viewer_east_nav")
+
+    response = client.get("/sales/summary")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["row_count"] == 267
+    assert data["net_value"] == pytest.approx(2538502.05)
+
+
+def test_regional_manager_cannot_request_another_region(scoped_client):
+    client = scoped_client("rm_east")
+
+    response = client.get(
+        "/sales/summary",
+        params={"region": "West"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_brand_manager_cannot_request_another_brand(scoped_client):
+    client = scoped_client("bm_zandu")
+
+    response = client.get(
+        "/sales/summary",
+        params={"brand": "Navratna"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_disabled_user_cannot_access_sales(scoped_client):
+    client = scoped_client("disabled01")
+
+    response = client.get("/sales/summary")
+
+    assert response.status_code == 403
