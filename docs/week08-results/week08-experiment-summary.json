@@ -1,0 +1,84 @@
+{
+  "workbook": "D:\\intern-parth-insights-hub\\datasets\\week08\\week08_prompt_practice.xlsx",
+  "manual_labels_file": "D:\\intern-parth-insights-hub\\docs\\week08-my-labels.csv",
+  "notes_count": 40,
+  "manual_labels_count": 10,
+  "prompts": {
+    "v1": {
+      "prompt_version": "v1",
+      "model": "llama3.1:8b",
+      "total_notes": 40,
+      "successful": 40,
+      "failed": 0,
+      "validation_or_execution_failures": 0,
+      "validation_retries": 0,
+      "input_tokens": 10185,
+      "output_tokens": 1946,
+      "total_tokens": 12131,
+      "total_duration_seconds": 48.118,
+      "average_duration_per_note_seconds": 1.203,
+      "estimated_duration_per_1000_notes_seconds": 1202.95,
+      "manual_label_accuracy": {
+        "category": {
+          "correct": 8,
+          "total": 10,
+          "accuracy_percent": 80.0
+        },
+        "sentiment": {
+          "correct": 9,
+          "total": 10,
+          "accuracy_percent": 90.0
+        },
+        "urgency": {
+          "correct": 9,
+          "total": 10,
+          "accuracy_percent": 90.0
+        },
+        "sku_codes": {
+          "correct": 3,
+          "total": 10,
+          "accuracy_percent": 30.0
+        }
+      },
+      "results_file": "D:\\intern-parth-insights-hub\\docs\\week08-results\\week08-v1-results.csv"
+    },
+    "v2": {
+      "prompt_version": "v2",
+      "model": "llama3.1:8b",
+      "total_notes": 40,
+      "successful": 40,
+      "failed": 0,
+      "validation_or_execution_failures": 0,
+      "validation_retries": 0,
+      "input_tokens": 27545,
+      "output_tokens": 1844,
+      "total_tokens": 29389,
+      "total_duration_seconds": 41.259,
+      "average_duration_per_note_seconds": 1.031,
+      "estimated_duration_per_1000_notes_seconds": 1031.475,
+      "manual_label_accuracy": {
+        "category": {
+          "correct": 10,
+          "total": 10,
+          "accuracy_percent": 100.0
+        },
+        "sentiment": {
+          "correct": 9,
+          "total": 10,
+          "accuracy_percent": 90.0
+        },
+        "urgency": {
+          "correct": 7,
+          "total": 10,
+          "accuracy_percent": 70.0
+        },
+        "sku_codes": {
+          "correct": 3,
+          "total": 10,
+          "accuracy_percent": 30.0
+        }
+      },
+      "results_file": "D:\\intern-parth-insights-hub\\docs\\week08-results\\week08-v2-results.csv"
+    }
+  }
+}
