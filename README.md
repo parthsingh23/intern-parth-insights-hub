@@ -1891,3 +1891,89 @@ by the backend, and sales data is restricted according to each user's
 assigned region or brand scope. Administrative operations and CSV
 exports are also protected, while automated tests verify the main
 access-control and security requirements.
+
+---
+
+# Week 8: Local LLM Integration & Streaming AI Chat
+
+## Overview
+
+Week 8 integrates a local open-source LLM through **Ollama** for two workflows:
+
+1. **Structured field-note classification lab** (`backend/llm_lab/`) with versioned prompts (`classify_v1.md`, `classify_v2.md`), Ollama JSON schema output, Pydantic validation, single-retry error handling, and evaluation against manual labels.
+2. **Streaming AI Sales Assistant** (`POST /chat` + `/chat` Next.js page) using Server-Sent Events (SSE), tool calling (`get_total_sales`), `use_ai_chat` permission enforcement, and row-level region/brand scoping via `SalesService`.
+
+## Setup Steps (Fresh Clone)
+
+### 1. Install Ollama and pull a model
+
+Install Ollama from <https://ollama.com>, then pull the model:
+
+```bash
+ollama pull llama3.1:8b
+```
+
+*(On laptops with 8 GB RAM, use `ollama pull llama3.2:3b` instead.)*
+
+### 2. Configure environment variables
+
+Copy `.env.example` to `.env` (if not already present) and configure the LLM settings:
+
+```env
+OLLAMA_BASE_URL=http://localhost:11434
+LLM_MODEL_LABEL=llama3.1:8b
+LLM_MODEL_CHAT=llama3.1:8b
+LLM_TIMEOUT=120
+LLM_MAX_RETRIES=1
+```
+
+### 3. Install dependencies and start the app
+
+Backend (from repository root):
+
+```bash
+pip install -r requirements.txt
+uvicorn backend.app.main:app --reload
+```
+
+Frontend (from `frontend/`):
+
+```bash
+npm ci
+npm run dev
+```
+
+Navigate to `http://localhost:3000/chat` after signing in with an account that has the `use_ai_chat` permission (for example, `admin01` or `rm_north`). Users with the `viewer` role receive HTTP `403`.
+
+## Running the Prompt Lab
+
+```bash
+python -m backend.llm_lab.experiment --workbook datasets/week08/week08_prompt_practice.xlsx
+```
+
+Outputs are written to `docs/week08-results/` and analysed in `docs/week08-prompt-report.md`.
+
+## Running Week 8 Tests
+
+All LLM and chat tests mock `LLMClient`, so they require **no network** and **no running Ollama instance**:
+
+```bash
+pytest backend/tests/test_llm_and_chat.py -v
+```
+
+## Week 8 Files
+
+| File | Description |
+| ---- | ----------- |
+| `backend/app/llm/client.py` | Thin Ollama wrapper with config settings, retries, tool calling, and token/duration logging |
+| `backend/app/llm/prompts/chat_system_v1.md` | Versioned system prompt for the `/chat` assistant |
+| `backend/llm_lab/prompts/classify_v1.md` | Plain baseline classification prompt |
+| `backend/llm_lab/prompts/classify_v2.md` | Improved prompt with definitions, SKU catalog, two examples, and prompt-injection rules |
+| `backend/app/services/chat_service.py` | SSE streaming loop and scoped `get_total_sales` tool execution |
+| `backend/app/routers/chat.py` | Authenticated `POST /chat` endpoint requiring `use_ai_chat` |
+| `frontend/src/app/api/chat/route.ts` | Same-origin streaming SSE proxy route |
+| `frontend/src/app/chat/page.tsx` | Protected `/chat` page |
+| `frontend/src/components/chat/ChatClient.tsx` | Chat UI with streaming tokens, tool-use indicator, and Stop button |
+| `backend/tests/test_llm_and_chat.py` | 13 mocked unit/API tests for classifier, retry, tool loop, scope, and permissions |
+| `docs/week08-my-labels.csv` | Manual ground-truth labels for 10 notes |
+| `docs/week08-prompt-report.md` | Prompt comparison report, failure analysis, token counts, and throughput |
