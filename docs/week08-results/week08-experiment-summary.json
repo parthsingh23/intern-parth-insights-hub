@@ -15,9 +15,9 @@
       "input_tokens": 10185,
       "output_tokens": 1946,
       "total_tokens": 12131,
-      "total_duration_seconds": 48.118,
-      "average_duration_per_note_seconds": 1.203,
-      "estimated_duration_per_1000_notes_seconds": 1202.95,
+      "total_duration_seconds": 57.01,
+      "average_duration_per_note_seconds": 1.425,
+      "estimated_duration_per_1000_notes_seconds": 1425.25,
       "manual_label_accuracy": {
         "category": {
           "correct": 8,
@@ -50,32 +50,32 @@
       "failed": 0,
       "validation_or_execution_failures": 0,
       "validation_retries": 0,
-      "input_tokens": 27545,
-      "output_tokens": 1844,
-      "total_tokens": 29389,
-      "total_duration_seconds": 41.259,
-      "average_duration_per_note_seconds": 1.031,
-      "estimated_duration_per_1000_notes_seconds": 1031.475,
+      "input_tokens": 48225,
+      "output_tokens": 1890,
+      "total_tokens": 50115,
+      "total_duration_seconds": 44.315,
+      "average_duration_per_note_seconds": 1.108,
+      "estimated_duration_per_1000_notes_seconds": 1107.875,
       "manual_label_accuracy": {
         "category": {
-          "correct": 10,
-          "total": 10,
-          "accuracy_percent": 100.0
-        },
-        "sentiment": {
           "correct": 9,
           "total": 10,
           "accuracy_percent": 90.0
         },
-        "urgency": {
-          "correct": 7,
+        "sentiment": {
+          "correct": 10,
           "total": 10,
-          "accuracy_percent": 70.0
+          "accuracy_percent": 100.0
+        },
+        "urgency": {
+          "correct": 8,
+          "total": 10,
+          "accuracy_percent": 80.0
         },
         "sku_codes": {
-          "correct": 3,
+          "correct": 9,
           "total": 10,
-          "accuracy_percent": 30.0
+          "accuracy_percent": 90.0
         }
       },
       "results_file": "D:\\intern-parth-insights-hub\\docs\\week08-results\\week08-v2-results.csv"
