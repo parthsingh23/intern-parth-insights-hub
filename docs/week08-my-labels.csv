@@ -1,0 +1,11 @@
+note_id,category,sentiment,urgency,sku_codes
+N001,stock_out,negative,high,"[""EM-1002""]"
+N003,product_quality,negative,high,"[""EM-1009""]"
+N004,competitor_activity,negative,high,"[]"
+N006,payment_credit,negative,medium,"[]"
+N010,delivery_logistics,negative,high,"[""EM-1004"",""EM-1005""]"
+N011,pricing_scheme,negative,medium,"[""EM-1020""]"
+N014,delivery_logistics,negative,high,"[""EM-1015""]"
+N020,product_quality,negative,high,"[""EM-1019""]"
+N035,stock_out,negative,high,"[""EM-1010""]"
+N037,pricing_scheme,negative,high,"[""EM-1001""]"
