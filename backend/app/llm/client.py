@@ -1,7 +1,7 @@
 import logging
 import time
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Literal
 
 import httpx
@@ -13,12 +13,19 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass
+class ToolCall:
+    name: str
+    arguments: dict[str, Any]
+
+
+@dataclass
 class LLMResponse:
     content: str
     model: str
     input_tokens: int
     output_tokens: int
     duration_seconds: float
+    tool_calls: list[ToolCall] = field(default_factory=list)
 
 
 class LLMClient:
@@ -46,10 +53,11 @@ class LLMClient:
 
     def chat(
         self,
-        messages: list[dict[str, str]],
+        messages: list[dict[str, Any]],
         task: Literal["label", "chat"] = "chat",
         temperature: float = 0.7,
         format: str | dict[str, Any] | None = None,
+        tools: list[dict[str, Any]] | None = None,
     ) -> LLMResponse:
         model = self._select_model(task)
         attempts = self.settings.llm_max_retries + 1
@@ -63,6 +71,7 @@ class LLMClient:
                     messages=messages,
                     stream=False,
                     format=format,
+                    tools=tools,
                     options={"temperature": temperature},
                 )
                 duration = round(time.perf_counter() - start_time, 3)
@@ -70,13 +79,21 @@ class LLMClient:
                 input_tokens = response.prompt_eval_count or 0
                 output_tokens = response.eval_count or 0
 
+                parsed_tool_calls: list[ToolCall] = []
+                raw_tool_calls = getattr(response.message, "tool_calls", None) or []
+                for tc in raw_tool_calls:
+                    fn = tc.function
+                    args = dict(fn.arguments) if fn.arguments else {}
+                    parsed_tool_calls.append(ToolCall(name=fn.name, arguments=args))
+
                 logger.info(
-                    "Ollama chat completed | task=%s model=%s in_tokens=%d out_tokens=%d duration=%.3fs",
+                    "Ollama chat completed | task=%s model=%s in_tokens=%d out_tokens=%d duration=%.3fs tool_calls=%d",
                     task,
                     model,
                     input_tokens,
                     output_tokens,
                     duration,
+                    len(parsed_tool_calls),
                 )
 
                 return LLMResponse(
@@ -85,6 +102,7 @@ class LLMClient:
                     input_tokens=input_tokens,
                     output_tokens=output_tokens,
                     duration_seconds=duration,
+                    tool_calls=parsed_tool_calls,
                 )
 
             except Exception as exc:
@@ -116,7 +134,7 @@ class LLMClient:
 
     def stream_chat(
         self,
-        messages: list[dict[str, str]],
+        messages: list[dict[str, Any]],
         task: Literal["label", "chat"] = "chat",
         temperature: float = 0.7,
     ) -> Iterator[str]:
