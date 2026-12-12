@@ -1,8 +1,32 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
-export default function Home() {
+import { getCurrentUser } from '../lib/auth';
+
+type HomeProps = {
+  searchParams: Promise<{ error?: string | string[] }>;
+};
+
+export default async function Home({ searchParams }: HomeProps) {
+  const params = await searchParams;
+  const isForbidden = params.error === 'forbidden';
+  const user = isForbidden ? await getCurrentUser() : null;
+
+  if (isForbidden && !user) {
+    redirect('/');
+  }
+
   return (
     <main className="home-page">
+      {isForbidden && (
+        <div
+          role="alert"
+          className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          You do not have permission to access that page.
+        </div>
+      )}
+
       <section className="home-intro">
         <p className="home-eyebrow">SECONDARY SALES ANALYTICS</p>
 

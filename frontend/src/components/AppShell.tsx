@@ -30,6 +30,11 @@ const navigationItems: NavigationItem[] = [
     href: '/sales',
     permission: 'view_sales',
   },
+  {
+    label: 'AI Chat',
+    href: '/chat',
+    permission: 'use_ai_chat',
+  },
 ];
 
 export default function AppShell({ children, user }: AppShellProps) {
@@ -42,6 +47,15 @@ export default function AppShell({ children, user }: AppShellProps) {
 
     try {
       await logout();
+      try {
+        for (const key of Object.keys(window.sessionStorage)) {
+          if (key.startsWith('emami-chat-history:')) {
+            window.sessionStorage.removeItem(key);
+          }
+        }
+      } catch {
+        // Ignore unavailable sessionStorage
+      }
       router.replace('/login');
       router.refresh();
     } catch {
