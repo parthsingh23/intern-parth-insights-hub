@@ -58,9 +58,12 @@ export default function Pagination({ currentPage, total, pageSize }: PaginationP
   if (totalPages <= 1) return null;
 
   return (
-    <nav className="pagination" aria-label="Sales table pagination">
+    <nav
+      className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-2xs"
+      aria-label="Sales table pagination"
+    >
       <button
-        className="pagination-button"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         onClick={() => goToPage(currentPage - 1)}
         disabled={currentPage <= 1}
@@ -69,10 +72,10 @@ export default function Pagination({ currentPage, total, pageSize }: PaginationP
         Previous
       </button>
 
-      <div className="pagination-info">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
         <span>Page</span>
 
-        <form onSubmit={handleSubmit} className="pagination-form">
+        <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
           <input
             type="number"
             min={1}
@@ -81,18 +84,22 @@ export default function Pagination({ currentPage, total, pageSize }: PaginationP
             value={pageInput}
             onChange={(event) => setPageInput(event.target.value)}
             aria-label="Enter page number"
+            className="w-16 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-center text-sm text-slate-900 tabular-nums outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
           />
 
-          <button type="submit" className="pagination-go">
+          <button
+            type="submit"
+            className="cursor-pointer rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+          >
             Go
           </button>
         </form>
 
-        <span>of {totalPages}</span>
+        <span className="tabular-nums">of {totalPages}</span>
       </div>
 
       <button
-        className="pagination-button"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         onClick={() => goToPage(currentPage + 1)}
         disabled={currentPage >= totalPages}

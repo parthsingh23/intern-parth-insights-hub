@@ -11,7 +11,11 @@ export default function ClearFilters() {
   }
 
   return (
-    <button type="button" onClick={handleClearFilters}>
+    <button
+      type="button"
+      onClick={handleClearFilters}
+      className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+    >
       Clear filters
     </button>
   );

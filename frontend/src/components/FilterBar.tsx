@@ -153,19 +153,30 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
     router.push(queryString ? `${pathname}?${queryString}` : pathname);
   }
 
+  const controlClassName =
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-2xs transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20';
+
   return (
-    <section className="filter-bar" aria-label="Sales filters">
-      <div className="filter-header">
-        <h2>Filters</h2>
+    <section
+      className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+      aria-label="Sales filters"
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h2 className="text-sm font-semibold tracking-wide text-slate-900 uppercase">
+          Filters
+        </h2>
         <ClearFilters />
       </div>
 
-      <div className="filter-controls">
-        <div className="filter-group">
-          <label htmlFor="region">Region</label>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="region" className="text-xs font-medium text-slate-600">
+            Region
+          </label>
           <select
             id="region"
             name="region"
+            className={controlClassName}
             value={searchParams.get('region') ?? ''}
             onChange={(event) => updateFilter('region', event.target.value)}
           >
@@ -178,11 +189,14 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
           </select>
         </div>
 
-        <div className="filter-group">
-          <label htmlFor="brand">Brand</label>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="brand" className="text-xs font-medium text-slate-600">
+            Brand
+          </label>
           <select
             id="brand"
             name="brand"
+            className={controlClassName}
             value={searchParams.get('brand') ?? ''}
             onChange={(event) => updateFilter('brand', event.target.value)}
           >
@@ -195,11 +209,14 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
           </select>
         </div>
 
-        <div className="filter-group">
-          <label htmlFor="channel">Channel</label>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="channel" className="text-xs font-medium text-slate-600">
+            Channel
+          </label>
           <select
             id="channel"
             name="channel"
+            className={controlClassName}
             value={searchParams.get('channel') ?? ''}
             onChange={(event) => updateFilter('channel', event.target.value)}
           >
@@ -210,11 +227,14 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
           </select>
         </div>
 
-        <div className="filter-group">
-          <label htmlFor="is_return">Return Status</label>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="is_return" className="text-xs font-medium text-slate-600">
+            Return Status
+          </label>
           <select
             id="is_return"
             name="is_return"
+            className={controlClassName}
             value={searchParams.get('is_return') ?? ''}
             onChange={(event) => updateFilter('is_return', event.target.value)}
           >
@@ -224,11 +244,14 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
           </select>
         </div>
 
-        <div className="filter-group">
-          <label htmlFor="date-preset">Date Range Preset</label>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="date-preset" className="text-xs font-medium text-slate-600">
+            Date Range Preset
+          </label>
           <select
             id="date-preset"
             name="date-preset"
+            className={controlClassName}
             value={getSelectedDatePreset(dateFrom, dateTo)}
             onChange={(event) => handlePresetChange(event.target.value)}
           >
@@ -241,43 +264,51 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
           </select>
         </div>
 
-        <div className="date-range-group">
-          <div className="filter-group">
-            <label htmlFor="date_from">From Date</label>
-            <input
-              id="date_from"
-              name="date_from"
-              type="date"
-              min={MIN_SALES_DATE}
-              max={fromDateMax}
-              value={dateFrom}
-              onChange={(event) => handleDateChange('from', event.target.value)}
-              onBlur={(event) => handleDateBlur(event.target.value)}
-            />
-          </div>
+        <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-3 xl:col-span-1">
+          <div className="grid grid-cols-2 gap-2 xl:grid-cols-1">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="date_from" className="text-xs font-medium text-slate-600">
+                From Date
+              </label>
+              <input
+                id="date_from"
+                name="date_from"
+                type="date"
+                className={controlClassName}
+                min={MIN_SALES_DATE}
+                max={fromDateMax}
+                value={dateFrom}
+                onChange={(event) => handleDateChange('from', event.target.value)}
+                onBlur={(event) => handleDateBlur(event.target.value)}
+              />
+            </div>
 
-          <div className="filter-group">
-            <label htmlFor="date_to">To Date</label>
-            <input
-              id="date_to"
-              name="date_to"
-              type="date"
-              min={toDateMin}
-              max={MAX_FILTER_DATE}
-              value={dateTo}
-              onChange={(event) => handleDateChange('to', event.target.value)}
-              onBlur={(event) => handleDateBlur(event.target.value)}
-            />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="date_to" className="text-xs font-medium text-slate-600">
+                To Date
+              </label>
+              <input
+                id="date_to"
+                name="date_to"
+                type="date"
+                className={controlClassName}
+                min={toDateMin}
+                max={MAX_FILTER_DATE}
+                value={dateTo}
+                onChange={(event) => handleDateChange('to', event.target.value)}
+                onBlur={(event) => handleDateBlur(event.target.value)}
+              />
+            </div>
           </div>
 
           {isInvalidDateRange && (
-            <p className="date-error" role="alert">
+            <p className="text-xs font-medium text-rose-600" role="alert">
               To Date cannot be earlier than From Date.
             </p>
           )}
 
           {dateInputError && (
-            <p className="date-error" role="alert">
+            <p className="text-xs font-medium text-rose-600" role="alert">
               {dateInputError}
             </p>
           )}

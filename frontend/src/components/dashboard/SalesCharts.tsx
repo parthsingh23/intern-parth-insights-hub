@@ -39,15 +39,22 @@ type ChartPanelProps = {
 };
 
 const CHART_COLORS = [
-  '#0072B2',
-  '#E69F00',
-  '#009E73',
-  '#CC79A7',
-  '#56B4E9',
-  '#D55E00',
-  '#F0E442',
-  '#332288',
+  '#4f46e5',
+  '#0d9488',
+  '#0284c7',
+  '#f59e0b',
+  '#e11d48',
+  '#7c3aed',
+  '#10b981',
+  '#ec4899',
 ];
+
+const TOOLTIP_STYLE = {
+  borderRadius: '10px',
+  borderColor: '#e2e8f0',
+  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+  fontSize: '12px',
+};
 
 function formatAxisValue(value: number): string {
   return formatCompactInr(value);
@@ -97,10 +104,10 @@ function ChartPanel({ title, description, headers, rows, children }: ChartPanelP
 
   return (
     <ChartCard title={title} description={description}>
-      <div className="chart-toolbar">
+      <div className="mb-3 flex justify-end">
         <button
           type="button"
-          className="chart-toggle"
+          className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
           aria-pressed={showTable}
           onClick={() => setShowTable((current) => !current)}
         >
@@ -109,13 +116,16 @@ function ChartPanel({ title, description, headers, rows, children }: ChartPanelP
       </div>
 
       {rows.length === 0 ? (
-        <div className="chart-empty" role="status">
+        <div
+          className="flex min-h-[260px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center text-sm text-slate-500"
+          role="status"
+        >
           No data available for the selected filters.
         </div>
       ) : showTable ? (
         <ChartTable headers={headers} rows={rows} />
       ) : (
-        <div className="chart-visualization" ref={chartContainerRef}>
+        <div className="min-h-[280px] w-full" ref={chartContainerRef}>
           {chartWidth > 0 ? children(chartWidth) : null}
         </div>
       )}
@@ -164,7 +174,10 @@ export default function SalesCharts({
   const brandData = getRows(brandSales.groups ?? []);
 
   return (
-    <section className="sales-charts" aria-label="Sales analytics charts">
+    <section
+      className="grid grid-cols-1 gap-5 lg:grid-cols-2"
+      aria-label="Sales analytics charts"
+    >
       {/* Monthly net sales trend */}
       <ChartPanel
         title="How has net sales changed over time?"
@@ -177,10 +190,20 @@ export default function SalesCharts({
       >
         {(width) => (
           <LineChart width={width} height={280} data={monthlyData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" tickFormatter={formatMonthLabel} minTickGap={24} />
-            <YAxis tickFormatter={formatAxisValue} width={95} />
+            <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
+            <XAxis
+              dataKey="name"
+              tickFormatter={formatMonthLabel}
+              minTickGap={24}
+              tick={{ fill: '#64748b', fontSize: 12 }}
+            />
+            <YAxis
+              tickFormatter={formatAxisValue}
+              width={95}
+              tick={{ fill: '#64748b', fontSize: 12 }}
+            />
             <Tooltip
+              contentStyle={TOOLTIP_STYLE}
               formatter={(value) => formatTooltipValue(Number(value))}
               labelFormatter={(label) => formatMonthLabel(String(label))}
             />
@@ -188,10 +211,10 @@ export default function SalesCharts({
               type="monotone"
               dataKey="netSales"
               name="Net Sales"
-              stroke="#0072B2"
+              stroke="#4f46e5"
               strokeWidth={2.5}
               dot={false}
-              activeDot={{ r: 5 }}
+              activeDot={{ r: 5, fill: '#4f46e5' }}
             />
           </LineChart>
         )}
@@ -209,15 +232,22 @@ export default function SalesCharts({
       >
         {(width) => (
           <BarChart width={width} height={280} data={regionalData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis tickFormatter={formatAxisValue} width={95} />
-            <Tooltip formatter={(value) => formatTooltipValue(Number(value))} />
+            <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
+            <XAxis dataKey="name" tick={{ fill: '#64748b', fontSize: 12 }} />
+            <YAxis
+              tickFormatter={formatAxisValue}
+              width={95}
+              tick={{ fill: '#64748b', fontSize: 12 }}
+            />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              formatter={(value) => formatTooltipValue(Number(value))}
+            />
             <Bar
               dataKey="netSales"
               name="Net Sales"
-              fill="#009E73"
-              radius={[5, 5, 0, 0]}
+              fill="#0d9488"
+              radius={[6, 6, 0, 0]}
             />
           </BarChart>
         )}
@@ -243,15 +273,28 @@ export default function SalesCharts({
             layout="vertical"
             margin={{ left: 25, right: 25 }}
           >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis type="number" tickFormatter={formatAxisValue} />
-            <YAxis type="category" dataKey="name" width={150} interval={0} />
-            <Tooltip formatter={(value) => formatTooltipValue(Number(value))} />
+            <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
+            <XAxis
+              type="number"
+              tickFormatter={formatAxisValue}
+              tick={{ fill: '#64748b', fontSize: 12 }}
+            />
+            <YAxis
+              type="category"
+              dataKey="name"
+              width={150}
+              interval={0}
+              tick={{ fill: '#475569', fontSize: 11 }}
+            />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              formatter={(value) => formatTooltipValue(Number(value))}
+            />
             <Bar
               dataKey="netSales"
               name="Net Sales"
-              fill="#D55E00"
-              radius={[0, 5, 5, 0]}
+              fill="#0284c7"
+              radius={[0, 6, 6, 0]}
             />
           </BarChart>
         )}
@@ -280,7 +323,9 @@ export default function SalesCharts({
               nameKey="name"
               cx="50%"
               cy="48%"
+              innerRadius="42%"
               outerRadius="75%"
+              paddingAngle={2}
               labelLine={false}
             >
               {brandData.map((item, index) => (
@@ -290,7 +335,10 @@ export default function SalesCharts({
                 />
               ))}
             </Pie>
-            <Tooltip formatter={(value) => formatTooltipValue(Number(value))} />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              formatter={(value) => formatTooltipValue(Number(value))}
+            />
             <Legend />
           </PieChart>
         )}

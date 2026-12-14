@@ -37,29 +37,38 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   }
 
   return (
-    <main className="login-page">
-      <section className="login-container">
-        <div className="login-brand">
-          <div className="login-brand-mark" aria-hidden="true">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-100 p-4 sm:p-6">
+      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
+        <div className="mb-6 flex items-center gap-3">
+          <div
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-xs"
+            aria-hidden="true"
+          >
             EI
           </div>
-          <span>EMAMI INSIGHTS</span>
+          <span className="text-sm font-bold tracking-wider text-slate-900">
+            EMAMI INSIGHTS
+          </span>
         </div>
 
-        <div className="login-heading">
-          <p className="login-eyebrow">ANALYTICS HUB</p>
-          <h1>Welcome back</h1>
-          <p>
+        <div className="mb-6">
+          <p className="text-xs font-semibold tracking-widest text-indigo-600 uppercase">
+            ANALYTICS HUB
+          </p>
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
+            Welcome back
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
             Sign in with your assigned account to access sales insights, performance
             metrics, and analytics.
           </p>
         </div>
 
-        <div className="login-form-container">
+        <div>
           <LoginForm redirectTo={redirectTo} />
         </div>
 
-        <footer className="login-footer">
+        <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-[11px] font-medium tracking-wide text-slate-500">
           <span>EMAMI INSIGHTS ANALYTICS HUB</span>
           <span>Authorized access only</span>
         </footer>

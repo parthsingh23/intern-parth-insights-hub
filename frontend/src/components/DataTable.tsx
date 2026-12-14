@@ -62,9 +62,9 @@ export default function DataTable({
   searchParams = {},
 }: DataTableProps) {
   return (
-    <div className="table-container">
-      <table>
-        <thead>
+    <div className="w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead className="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
           <tr>
             {columns.map((column) => {
               const isActive = sortBy === column.key;
@@ -82,7 +82,9 @@ export default function DataTable({
                   key={column.key}
                   scope="col"
                   aria-sort={ariaSort}
-                  className={isActive ? 'is-sorted' : undefined}
+                  className={`border-b border-slate-200 px-4 py-3 whitespace-nowrap ${
+                    isActive ? 'bg-indigo-50/70 text-indigo-700' : ''
+                  }`}
                 >
                   <Link
                     href={href}
@@ -93,15 +95,22 @@ export default function DataTable({
                           ? ', currently descending'
                           : ''
                     }`}
-                    className={`table-sort-link${isActive ? ' is-active' : ''}`}
+                    className={`inline-flex items-center gap-1.5 no-underline transition ${
+                      isActive
+                        ? 'font-bold text-indigo-700'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
                   >
                     <span>{column.label}</span>
                     <svg
-                      className="sort-indicator"
+                      className="shrink-0 stroke-current"
                       viewBox="0 0 16 16"
                       width="15"
                       height="15"
                       fill="none"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                       aria-hidden="true"
                     >
                       {isActive ? (
@@ -121,24 +130,42 @@ export default function DataTable({
           </tr>
         </thead>
 
-        <tbody>
+        <tbody className="divide-y divide-slate-100">
           {items.length > 0 ? (
             items.map((item) => (
-              <tr key={item['Invoice No']}>
-                <td>{item['Invoice Date']}</td>
-                <td>{item['Distributor Name']}</td>
-                <td>{item['SKU Code']}</td>
-                <td>{item['Brand']}</td>
-                <td>{item['Channel']}</td>
-                <td>{item['Qty']}</td>
-                <td>{formatInr(item['Net Value (INR)'])}</td>
+              <tr key={item['Invoice No']} className="transition hover:bg-slate-50/80">
+                <td className="px-4 py-3 whitespace-nowrap text-slate-700 tabular-nums">
+                  {item['Invoice Date']}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-900">
+                  {item['Distributor Name']}
+                </td>
+                <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-slate-600">
+                  {item['SKU Code']}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-slate-700">
+                  {item['Brand']}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                    {item['Channel']}
+                  </span>
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-slate-700 tabular-nums">
+                  {item['Qty']}
+                </td>
+                <td className="px-4 py-3 font-medium whitespace-nowrap text-slate-900 tabular-nums">
+                  {formatInr(item['Net Value (INR)'])}
+                </td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={7}>
-                <div className="empty-state">
-                  <p>No sales match these filters</p>
+              <td colSpan={7} className="px-4 py-10">
+                <div className="flex flex-col items-center justify-center gap-3 text-center">
+                  <p className="text-sm font-medium text-slate-600">
+                    No sales match these filters
+                  </p>
                   <ClearFilters />
                 </div>
               </td>

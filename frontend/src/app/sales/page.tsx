@@ -70,12 +70,15 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
 
   if (hasInvalidDate || isInvalidDateRange) {
     return (
-      <main>
+      <main className="mx-auto flex max-w-7xl flex-col gap-5">
         <FilterBar regions={regions} brands={brands} />
 
-        <section className="empty-state" role="alert">
-          <h2>Invalid date filter</h2>
-          <p>
+        <section
+          className="flex flex-col items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-900"
+          role="alert"
+        >
+          <h2 className="text-base font-semibold">Invalid date filter</h2>
+          <p className="text-sm text-rose-800">
             Dates must be between 2025-04-01 and 2026-09-28. The end date cannot be
             earlier than the start date. Please correct your date filters.
           </p>
@@ -98,16 +101,18 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
   const { total, items } = await getSales(safeQuery);
 
   return (
-    <main>
+    <main className="mx-auto flex max-w-7xl flex-col gap-5">
       <FilterBar regions={regions} brands={brands} />
 
       {(invalidRegion || invalidBrand) && (
-        <section className="dashboard-filter-notice" role="status" aria-live="polite">
-          <strong className="dashboard-filter-notice-title">
-            Some filters were not applied
-          </strong>
+        <section
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          role="status"
+          aria-live="polite"
+        >
+          <strong className="font-semibold">Some filters were not applied</strong>
 
-          <p>
+          <p className="mt-0.5 text-amber-800">
             {invalidRegion && invalidBrand
               ? 'The selected region and brand are outside your assigned access scope or are invalid.'
               : invalidRegion
@@ -118,7 +123,11 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
         </section>
       )}
 
-      <h1>{total.toLocaleString('en-IN')} rows</h1>
+      <div className="flex items-baseline justify-between">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 tabular-nums">
+          {total.toLocaleString('en-IN')} rows
+        </h1>
+      </div>
 
       <DataTable
         items={items}
