@@ -125,7 +125,7 @@ function ChartPanel({ title, description, headers, rows, children }: ChartPanelP
       ) : showTable ? (
         <ChartTable headers={headers} rows={rows} />
       ) : (
-        <div className="min-h-[280px] w-full" ref={chartContainerRef}>
+        <div className="min-h-70 w-full" ref={chartContainerRef}>
           {chartWidth > 0 ? children(chartWidth) : null}
         </div>
       )}
