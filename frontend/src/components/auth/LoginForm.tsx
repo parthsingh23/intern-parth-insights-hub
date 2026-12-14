@@ -39,9 +39,11 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
   }
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit}>
-      <div className="auth-field">
-        <label htmlFor="username">Username</label>
+    <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="username" className="text-sm font-medium text-slate-700">
+          Username
+        </label>
         <input
           id="username"
           name="username"
@@ -51,11 +53,14 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
           onChange={(event) => setUsername(event.target.value)}
           required
           disabled={isSubmitting}
+          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-70"
         />
       </div>
 
-      <div className="auth-field">
-        <label htmlFor="password">Password</label>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="password" className="text-sm font-medium text-slate-700">
+          Password
+        </label>
         <input
           id="password"
           name="password"
@@ -65,16 +70,25 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
           onChange={(event) => setPassword(event.target.value)}
           required
           disabled={isSubmitting}
+          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-70"
         />
       </div>
 
       {error && (
-        <p className="auth-error" role="alert" aria-live="polite">
+        <p
+          className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700"
+          role="alert"
+          aria-live="polite"
+        >
           {error}
         </p>
       )}
 
-      <button className="auth-submit" type="submit" disabled={isSubmitting}>
+      <button
+        className="mt-1 w-full cursor-pointer rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+        type="submit"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? 'Signing in...' : 'Sign in'}
       </button>
     </form>

@@ -24,12 +24,16 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const dashboard = await getDashboardData(filters);
 
   return (
-    <main className="dashboard-page">
-      <section className="dashboard-heading">
+    <main className="mx-auto flex max-w-7xl flex-col gap-6">
+      <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="page-eyebrow">EMAMI SALES INTELLIGENCE</p>
-          <h1>Sales Dashboard</h1>
-          <p>
+          <p className="text-xs font-semibold tracking-widest text-indigo-600 uppercase">
+            EMAMI SALES INTELLIGENCE
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Sales Dashboard
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-600">
             Monitor sales performance, regional contribution and product trends across
             your selected filters.
           </p>
@@ -39,13 +43,16 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       <FilterBar regions={dashboard.regions} brands={dashboard.brandOptions} />
 
       {dashboard.filterNotice && (
-        <div className="dashboard-filter-notice" role="status">
-          <span className="dashboard-filter-notice-title">Filter adjusted</span>
-          <p>{dashboard.filterNotice}</p>
+        <div
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          role="status"
+        >
+          <span className="font-semibold">Filter adjusted</span>
+          <p className="mt-0.5 text-amber-800">{dashboard.filterNotice}</p>
         </div>
       )}
 
-      <section className="dashboard-content">
+      <section className="flex flex-col gap-6">
         <KpiGrid kpis={dashboard.kpis} />
 
         <SalesCharts
