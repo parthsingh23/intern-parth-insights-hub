@@ -8,6 +8,7 @@ export default async function ChatPage() {
     <ChatClient
       userId={user.user_id}
       userName={user.full_name}
+      role={user.role}
       regionScope={user.region_scope}
       brandScope={user.brand_scope}
     />

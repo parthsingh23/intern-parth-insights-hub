@@ -6,7 +6,6 @@ type ChatMessageItem = {
   id: string;
   role: 'user' | 'assistant';
   content: string;
-  toolsUsed?: string[];
   stopped?: boolean;
 };
 
@@ -16,15 +15,54 @@ type SseEvent =
   | { type: 'done' }
   | { type: 'error'; message: string };
 
-const EXAMPLE_PROMPTS = [
-  'What is the total net sales in the West region?',
-  'What are my total net sales for Navratna?',
-  'Show total net sales across my accessible regions.',
-];
+function getSuggestedPrompts(
+  role: string,
+  regionScope: string | null,
+  brandScope: string | null,
+): string[] {
+  if (regionScope && brandScope) {
+    return [
+      `What is the total net sales for ${brandScope} in ${regionScope}?`,
+      `What are my ${brandScope} net sales in ${regionScope} for 2026?`,
+      `What were ${brandScope} net sales in ${regionScope} for Q1 2026?`,
+    ];
+  }
+
+  if (regionScope) {
+    return [
+      `What is the total net sales in the ${regionScope} region?`,
+      `What is the total net sales for Navratna in the ${regionScope} region?`,
+      `What is the ${regionScope} region's net sales in 2026?`,
+    ];
+  }
+
+  if (brandScope) {
+    return [
+      `What is the total net sales for ${brandScope}?`,
+      `What is the total net sales for ${brandScope} in the West region?`,
+      `What is the net sales for ${brandScope} in 2026?`,
+    ];
+  }
+
+  if (role === 'admin') {
+    return [
+      'What is the total net sales across all regions and brands?',
+      'Compare total net sales for Navratna vs BoroPlus.',
+      'What is the total net sales in the West region for 2026?',
+    ];
+  }
+
+  return [
+    'What is the total net sales across all accessible regions?',
+    'What is the total net sales for Navratna?',
+    'What is the total net sales in the West region?',
+  ];
+}
 
 type ChatClientProps = {
   userId: number;
   userName: string;
+  role: string;
   regionScope: string | null;
   brandScope: string | null;
 };
@@ -32,9 +70,11 @@ type ChatClientProps = {
 export default function ChatClient({
   userId,
   userName,
+  role,
   regionScope,
   brandScope,
 }: ChatClientProps) {
+  const suggestedPrompts = getSuggestedPrompts(role, regionScope, brandScope);
   const storageKey = `emami-chat-history:${userId}`;
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [hasLoadedHistory, setHasLoadedHistory] = useState(false);
@@ -103,7 +143,6 @@ export default function ChatClient({
       id: assistantId,
       role: 'assistant',
       content: '',
-      toolsUsed: [],
     };
 
     const historyPayload = [...messages, userMessage].map((m) => ({
@@ -172,18 +211,7 @@ export default function ChatClient({
             continue;
           }
 
-          if (payload.type === 'tool') {
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId
-                  ? {
-                      ...m,
-                      toolsUsed: [...(m.toolsUsed ?? []), payload.display],
-                    }
-                  : m,
-              ),
-            );
-          } else if (payload.type === 'token') {
+          if (payload.type === 'token') {
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantId
@@ -259,11 +287,11 @@ export default function ChatClient({
         {messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
             <p className="max-w-md text-sm text-[var(--text-secondary)]">
-              Ask questions about secondary sales within your account scope. Answers use
-              live sales data via the <code>get_total_sales</code> tool.
+              Ask questions about secondary sales within your account scope. Answers are
+              grounded in your live sales data.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
-              {EXAMPLE_PROMPTS.map((prompt) => (
+              {suggestedPrompts.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
@@ -286,19 +314,6 @@ export default function ChatClient({
               <span className="text-xs font-medium text-[var(--text-secondary)]">
                 {message.role === 'user' ? 'You' : 'Assistant'}
               </span>
-
-              {message.toolsUsed && message.toolsUsed.length > 0 && (
-                <div className="flex flex-col gap-1">
-                  {message.toolsUsed.map((toolLine, index) => (
-                    <div
-                      key={`${message.id}-tool-${index}`}
-                      className="rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 font-mono text-xs text-blue-800"
-                    >
-                      {toolLine}
-                    </div>
-                  ))}
-                </div>
-              )}
 
               <div
                 className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-4 py-2.5 text-sm leading-relaxed ${
