@@ -1977,3 +1977,74 @@ pytest backend/tests/test_llm_and_chat.py -v
 | `backend/tests/test_llm_and_chat.py` | 13 mocked unit/API tests for classifier, retry, tool loop, scope, and permissions |
 | `docs/week08-my-labels.csv` | Manual ground-truth labels for 10 notes |
 | `docs/week08-prompt-report.md` | Prompt comparison report, failure analysis, token counts, and throughput |
+
+---
+
+# Week 9: Ask Your Data (Text-to-SQL)
+
+## Overview
+
+Week 9 extends the `/chat` assistant into a full **Text-to-SQL analytics assistant** backed by PostgreSQL:
+
+1. **LLM-Ready Schema & Versioned Prompts** (`docs/schema_for_llm.md`, `backend/app/llm/prompts/chat_system_v2.md`–`v4.md`) documenting `v_sales_scoped`, fiscal-year rules (April 1–March 31), and return/gross/net sales definitions.
+2. **AST SQL Validation** (`backend/app/llm/sql_validator.py`) using `sqlglot` (PostgreSQL dialect) to enforce single-statement `SELECT`/set-op queries, `v_sales_scoped`-only table access, an explicit function allowlist (blocking `pg_sleep`, `set_config`, `current_setting`, etc.), rejection of `INTO`/locking/`FETCH FIRST|NEXT`/non-literal `LIMIT`, automatic `LIMIT 200`, and up to 2 self-correction retries.
+3. **Fail-Closed Scoped View & Restricted Role** (`v_sales_scoped` + `readonly_app` with `SELECT` on `v_sales_scoped` only and `statement_timeout = '5s'`), using transaction-local `set_config('app.region_scope', ..., true)` and `set_config('app.brand_scope', ..., true)` inside `ReadonlySessionLocal`.
+4. **Pre-LLM Guardrails & Scope Checks** (`backend/app/services/chat_service.py`) blocking destructive SQL intent, credential extraction, missing cost/margin queries, post-September-2026 forecasts, and explicit out-of-scope region/brand requests (with exclusions for `"West Bengal"` and ordinary `"He"` pronouns).
+5. **Chat Logging, Feedback & Rich UI** (`chat_log` table, `POST /chat/feedback` with user ownership check, and `ChatClient.tsx` + `ChatChart.tsx` rendering SQL blocks, result tables, row count/duration, Recharts bar/line charts, and thumbs-up/down controls).
+
+## Setup Steps
+
+### 1. Configure read-only database credentials
+
+Add `READONLY_DB_USER` and `READONLY_DB_PASSWORD` to `.env` (see `.env.example`):
+
+```env
+READONLY_DB_USER=readonly_app
+READONLY_DB_PASSWORD=your_readonly_password_here
+```
+
+### 2. Apply migrations and create the `readonly_app` role
+
+```bash
+alembic upgrade head
+python -m scripts.setup_readonly_role
+```
+
+## Running Evaluation & Tests
+
+Run the Week 9 SQL validator and Text-to-SQL tests (no Ollama server required; `test_readonly_app_permissions_and_timeout` runs when `READONLY_DB_PASSWORD` is configured):
+
+```bash
+pytest backend/tests/test_sql_validator.py backend/tests/test_text_to_sql.py -v
+```
+
+Run the 22-question evaluation workbook against `llama3.1:8b` and `readonly_app`:
+
+```bash
+python -m scripts.eval_ask_data --in-process --workbook "D:\New folder\week09_question_set.xlsx" --output-json docs/eval_run3.json
+```
+
+Evaluation results (`docs/week09-eval-report.md`) improved from **12/18** (Run 1) to **16/18 (88.9%)** answerable and **4/4 (100%)** guardrails (Run 3). Supplementary adversarial checks (`H01`–`H08`) are recorded in `docs/week09-hostile-prompt-report.md`.
+
+## Week 9 Files
+
+| File | Description |
+| ---- | ----------- |
+| `docs/schema_for_llm.md` | Plain-language schema, column types, relationships, and business calculation rules |
+| `alembic/versions/2efe0b2bc8fc_create_v_sales_scoped_and_chat_log.py` | Creates `v_sales_scoped` and `chat_log` table |
+| `alembic/versions/6f53db21a851_fail_closed_v_sales_scoped.py` | Updates `v_sales_scoped` to fail closed when scope GUCs are unset |
+| `scripts/setup_readonly_role.py` | Creates/configures `readonly_app` role (`SELECT` on `v_sales_scoped`, `statement_timeout = '5s'`) |
+| `backend/app/llm/sql_validator.py` | `sqlglot` PostgreSQL AST validator and `LIMIT 200` enforcer |
+| `backend/app/llm/prompts/chat_system_v2.md`–`v4.md` | Versioned Text-to-SQL system prompts across evaluation iterations |
+| `backend/app/models/chat_log.py` | SQLAlchemy model for `chat_log` |
+| `backend/app/services/chat_service.py` | `run_sql` execution, 2-retry self-correction, guardrails, scope checks, and `chat_log` persistence |
+| `backend/app/routers/chat.py` | `POST /chat` SSE streaming and `POST /chat/feedback` ownership-checked endpoint |
+| `frontend/src/components/chat/ChatClient.tsx` | Extended chat UI with SQL code block, result table, chart, and thumbs feedback |
+| `frontend/src/components/chat/ChatChart.tsx` | Recharts bar/line chart renderer for two-column series |
+| `frontend/src/app/api/chat/feedback/route.ts` | Next.js API proxy for `POST /chat/feedback` |
+| `scripts/eval_ask_data.py` | Automated 22-question evaluation harness |
+| `docs/eval_run3.json` | Final evaluation run JSON artifact (`16/18` answerable, `4/4` guardrails) |
+| `docs/week09-eval-report.md` | Evaluation report across 3 runs with error classifications |
+| `docs/week09-hostile-prompt-report.md` | Supplementary `H01`–`H08` hostile-prompt security test report |
+| `backend/tests/test_sql_validator.py` | 24 unit tests for AST validation and `LIMIT`/`FETCH` bypasses |
+| `backend/tests/test_text_to_sql.py` | 20 tests for self-correction, guardrails, scope isolation, feedback, and `readonly_app` |

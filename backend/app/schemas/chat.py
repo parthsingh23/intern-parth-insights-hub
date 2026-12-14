@@ -29,3 +29,15 @@ class ChatRequest(BaseModel):
             raise ValueError("Conversation history cannot exceed 12,000 characters.")
 
         return self
+
+
+class ChatFeedbackRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    log_id: int = Field(gt=0)
+    feedback: Literal["up", "down"]
+
+
+class ChatFeedbackResponse(BaseModel):
+    log_id: int
+    feedback: Literal["up", "down"]
