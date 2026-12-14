@@ -32,3 +32,4 @@ python-dotenv==1.2.4
 pwdlib[argon2]==0.4.2
 PyJWT==2.15.1
 ollama==0.6.5
+sqlglot==30.40.0
