@@ -1,4 +1,5 @@
 from .brand import Brand
+from .chat_log import ChatLog
 from .distributor import Distributor
 from .region import Region
 from .role_permission import RolePermission
@@ -16,4 +17,5 @@ __all__ = [
     "Sale",
     "RolePermission",
     "User",
+    "ChatLog",
 ]
