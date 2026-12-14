@@ -117,7 +117,7 @@ function ChartPanel({ title, description, headers, rows, children }: ChartPanelP
 
       {rows.length === 0 ? (
         <div
-          className="flex min-h-[260px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center text-sm text-slate-500"
+          className="flex min-h-65 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center text-sm text-slate-500"
           role="status"
         >
           No data available for the selected filters.
