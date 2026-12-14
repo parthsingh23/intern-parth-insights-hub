@@ -1,12 +1,19 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
+from sqlalchemy.orm import Session
 
+from backend.app.database.session import get_db
 from backend.app.dependencies import require_permission
 from backend.app.llm.client import LLMClient
+from backend.app.models.chat_log import ChatLog
 from backend.app.models.user import User
-from backend.app.schemas.chat import ChatRequest
+from backend.app.schemas.chat import (
+    ChatFeedbackRequest,
+    ChatFeedbackResponse,
+    ChatRequest,
+)
 from backend.app.services.chat_service import stream_chat_events
 from backend.app.services.sales_service import SalesService
 
@@ -40,6 +47,7 @@ def chat(
     current_user: ChatUser,
     sales_service: Annotated[SalesService, Depends(get_sales_service)],
     llm_client: Annotated[LLMClient, Depends(get_llm_client)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> StreamingResponse:
     return StreamingResponse(
         stream_chat_events(
@@ -47,6 +55,7 @@ def chat(
             messages=payload.messages,
             sales_service=sales_service,
             llm_client=llm_client,
+            db=db,
         ),
         media_type="text/event-stream",
         headers={
@@ -55,3 +64,29 @@ def chat(
             "X-Accel-Buffering": "no",
         },
     )
+
+
+@router.post(
+    "/chat/feedback",
+    response_model=ChatFeedbackResponse,
+    summary="Submit thumbs-up or thumbs-down feedback for a chat response",
+)
+def submit_chat_feedback(
+    payload: ChatFeedbackRequest,
+    current_user: ChatUser,
+    db: Annotated[Session, Depends(get_db)],
+) -> ChatFeedbackResponse:
+    log_entry = db.get(ChatLog, payload.log_id)
+    if log_entry is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Chat log entry not found.",
+        )
+    if log_entry.user_id != current_user.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only submit feedback for your own chat interactions.",
+        )
+    log_entry.feedback = payload.feedback
+    db.commit()
+    return ChatFeedbackResponse(log_id=log_entry.log_id, feedback=payload.feedback)
