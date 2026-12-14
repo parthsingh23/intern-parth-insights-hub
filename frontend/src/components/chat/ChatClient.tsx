@@ -1,16 +1,35 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import ChatChart, { type ChatChartPayload } from './ChatChart';
 
 type ChatMessageItem = {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   stopped?: boolean;
+  sql?: string;
+  columns?: string[];
+  rows?: Array<Record<string, unknown>>;
+  rowCount?: number;
+  durationMs?: number;
+  chart?: ChatChartPayload;
+  logId?: number;
+  feedback?: 'up' | 'down';
 };
 
 type SseEvent =
   | { type: 'tool'; name: string; arguments: Record<string, unknown>; display: string }
+  | { type: 'sql'; sql: string; limit_added: boolean }
+  | {
+      type: 'results';
+      columns: string[];
+      rows: Array<Record<string, unknown>>;
+      row_count: number;
+      duration_ms: number;
+    }
+  | ({ type: 'chart' } & ChatChartPayload)
+  | { type: 'log'; log_id: number }
   | { type: 'token'; content: string }
   | { type: 'done' }
   | { type: 'error'; message: string };
@@ -23,40 +42,55 @@ function getSuggestedPrompts(
   if (regionScope && brandScope) {
     return [
       `What is the total net sales for ${brandScope} in ${regionScope}?`,
-      `What are my ${brandScope} net sales in ${regionScope} for 2026?`,
-      `What were ${brandScope} net sales in ${regionScope} for Q1 2026?`,
+      `Show monthly net sales for ${brandScope} in ${regionScope}.`,
+      `Which distributor in ${regionScope} has the highest ${brandScope} net sales?`,
     ];
   }
 
   if (regionScope) {
     return [
       `What is the total net sales in the ${regionScope} region?`,
-      `What is the total net sales for Navratna in the ${regionScope} region?`,
-      `What is the ${regionScope} region's net sales in 2026?`,
+      `Show monthly net sales in ${regionScope} from April to September 2026.`,
+      `What were the top 5 SKUs by net sales in ${regionScope}?`,
     ];
   }
 
   if (brandScope) {
     return [
       `What is the total net sales for ${brandScope}?`,
-      `What is the total net sales for ${brandScope} in the West region?`,
-      `What is the net sales for ${brandScope} in 2026?`,
+      `Show net sales by region for ${brandScope}.`,
+      `Show monthly net sales for ${brandScope} from April to September 2026.`,
     ];
   }
 
   if (role === 'admin') {
     return [
-      'What is the total net sales across all regions and brands?',
-      'Compare total net sales for Navratna vs BoroPlus.',
-      'What is the total net sales in the West region for 2026?',
+      'Which region had the highest net sales in FY 2025-26?',
+      'Show monthly net sales for Kesh King from April to September 2026.',
+      'What were the top 5 SKUs by net sales in FY 2025-26?',
     ];
   }
 
   return [
-    'What is the total net sales across all accessible regions?',
-    'What is the total net sales for Navratna?',
-    'What is the total net sales in the West region?',
+    'Which region had the highest net sales in FY 2025-26?',
+    'What is our total net sales across all accessible data?',
+    'What were the top 5 SKUs by net sales in FY 2025-26?',
   ];
+}
+
+function formatCellValue(value: unknown): string {
+  if (value === null || value === undefined) {
+    return '—';
+  }
+  if (typeof value === 'number') {
+    return Number.isInteger(value)
+      ? value.toLocaleString('en-IN')
+      : value.toLocaleString('en-IN', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+  }
+  return String(value);
 }
 
 type ChatClientProps = {
@@ -94,7 +128,6 @@ export default function ChatClient({
         }
       }
     } catch {
-      // Ignore corrupt or unavailable sessionStorage
     } finally {
       setHasLoadedHistory(true);
     }
@@ -110,9 +143,7 @@ export default function ChatClient({
       } else {
         window.sessionStorage.setItem(storageKey, JSON.stringify(messages));
       }
-    } catch {
-      // Ignore storage quota or availability errors
-    }
+    } catch {}
   }, [hasLoadedHistory, messages, storageKey]);
 
   useEffect(() => {
@@ -121,6 +152,28 @@ export default function ChatClient({
 
   function handleStop() {
     abortControllerRef.current?.abort();
+  }
+
+  async function handleFeedback(
+    messageId: string,
+    logId: number,
+    feedback: 'up' | 'down',
+  ) {
+    setMessages((prev) =>
+      prev.map((m) => (m.id === messageId ? { ...m, feedback } : m)),
+    );
+    try {
+      const resp = await fetch('/api/chat/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ log_id: logId, feedback }),
+      });
+      if (!resp.ok) {
+        setError('Unable to save feedback.');
+      }
+    } catch {
+      setError('Unable to save feedback.');
+    }
   }
 
   async function sendMessage(text: string) {
@@ -219,6 +272,46 @@ export default function ChatClient({
                   : m,
               ),
             );
+          } else if (payload.type === 'sql') {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, sql: payload.sql } : m)),
+            );
+          } else if (payload.type === 'results') {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId
+                  ? {
+                      ...m,
+                      columns: payload.columns,
+                      rows: payload.rows,
+                      rowCount: payload.row_count,
+                      durationMs: payload.duration_ms,
+                    }
+                  : m,
+              ),
+            );
+          } else if (payload.type === 'chart') {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId
+                  ? {
+                      ...m,
+                      chart: {
+                        chart_type: payload.chart_type,
+                        x_key: payload.x_key,
+                        y_key: payload.y_key,
+                        data: payload.data,
+                      },
+                    }
+                  : m,
+              ),
+            );
+          } else if (payload.type === 'log') {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, logId: payload.log_id } : m,
+              ),
+            );
           } else if (payload.type === 'error') {
             setError(payload.message);
           }
@@ -257,12 +350,10 @@ export default function ChatClient({
 
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-(--border) pb-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--foreground)]">
-            AI Sales Assistant
-          </h1>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <h1 className="text-2xl font-bold text-(--foreground)">AI Sales Assistant</h1>
+          <p className="text-sm text-(--text-secondary)">
             Signed in as {userName} ({scopeLabel})
           </p>
         </div>
@@ -273,7 +364,7 @@ export default function ChatClient({
               setMessages([]);
               setError('');
             }}
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--foreground)]"
+            className="rounded-lg border border-(--border) bg-(--surface) px-3 py-1.5 text-sm font-medium text-(--text-secondary) hover:text-(--foreground)"
           >
             Clear chat
           </button>
@@ -282,11 +373,11 @@ export default function ChatClient({
 
       <section
         aria-label="Conversation"
-        className="flex min-h-[420px] max-h-[60vh] flex-col gap-4 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
+        className="flex min-h-105 max-h-[65vh] flex-col gap-4 overflow-y-auto rounded-xl border border-(--border) bg-(--surface) p-5"
       >
         {messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-            <p className="max-w-md text-sm text-[var(--text-secondary)]">
+            <p className="max-w-md text-sm text-(--text-secondary)">
               Ask questions about secondary sales within your account scope. Answers are
               grounded in your live sales data.
             </p>
@@ -296,7 +387,7 @@ export default function ChatClient({
                   key={prompt}
                   type="button"
                   onClick={() => void sendMessage(prompt)}
-                  className="rounded-full border border-[var(--border)] bg-[var(--background)] px-3.5 py-1.5 text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                  className="rounded-full border border-(--border) bg-(--background) px-3.5 py-1.5 text-xs font-medium text-(--foreground) hover:border-(--primary) hover:text-(--primary)"
                 >
                   {prompt}
                 </button>
@@ -307,28 +398,118 @@ export default function ChatClient({
           messages.map((message) => (
             <div
               key={message.id}
-              className={`flex flex-col gap-1.5 ${
+              className={`flex flex-col gap-2 ${
                 message.role === 'user' ? 'items-end' : 'items-start'
               }`}
             >
-              <span className="text-xs font-medium text-[var(--text-secondary)]">
+              <span className="text-xs font-medium text-(--text-secondary)">
                 {message.role === 'user' ? 'You' : 'Assistant'}
               </span>
 
               <div
-                className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-4 py-2.5 text-sm leading-relaxed ${
+                className={`max-w-[92%] whitespace-pre-wrap rounded-xl px-4 py-2.5 text-sm leading-relaxed ${
                   message.role === 'user'
-                    ? 'bg-[var(--primary)] text-white'
-                    : 'border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]'
+                    ? 'bg-(--primary) text-white'
+                    : 'border border-(--border) bg-(--background) text-(--foreground)'
                 }`}
               >
                 {message.content || (isStreaming ? 'Thinking…' : '')}
                 {message.stopped && (
-                  <span className="ml-2 text-xs italic text-[var(--text-secondary)]">
+                  <span className="ml-2 text-xs italic text-(--text-secondary)">
                     (stopped)
                   </span>
                 )}
               </div>
+
+              {message.role === 'assistant' && message.sql && (
+                <details className="w-full max-w-[92%] rounded-lg border border-(--border) bg-(--surface) px-3 py-2 text-xs">
+                  <summary className="cursor-pointer font-medium text-(--text-secondary)">
+                    Generated SQL
+                    {message.rowCount !== undefined && message.durationMs !== undefined
+                      ? ` · ${message.rowCount} row${message.rowCount === 1 ? '' : 's'} · ${message.durationMs} ms`
+                      : ''}
+                  </summary>
+                  <pre className="mt-2 overflow-x-auto rounded bg-slate-900 p-2.5 text-[11px] text-slate-100">
+                    <code>{message.sql}</code>
+                  </pre>
+                </details>
+              )}
+
+              {message.role === 'assistant' &&
+                message.columns &&
+                message.rows &&
+                message.rows.length > 0 && (
+                  <div className="w-full max-w-[92%] overflow-x-auto rounded-lg border border-(--border) bg-(--surface)">
+                    <table className="w-full border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-(--border) bg-(--background)">
+                          {message.columns.map((col) => (
+                            <th
+                              key={col}
+                              className="px-3 py-2 font-semibold text-(--text-secondary)"
+                            >
+                              {col}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {message.rows.map((row, idx) => (
+                          <tr
+                            key={idx}
+                            className="border-b border-(--border) last:border-b-0"
+                          >
+                            {message.columns?.map((col) => (
+                              <td key={col} className="px-3 py-1.5 text-(--foreground)">
+                                {formatCellValue(row[col])}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+              {message.role === 'assistant' && message.chart && (
+                <div className="w-full max-w-[92%]">
+                  <ChatChart chart={message.chart} />
+                </div>
+              )}
+
+              {message.role === 'assistant' && message.logId !== undefined && (
+                <div className="flex items-center gap-2 text-xs text-(--text-secondary)">
+                  <span>Helpful?</span>
+                  <button
+                    type="button"
+                    aria-label="Thumbs up"
+                    onClick={() =>
+                      void handleFeedback(message.id, message.logId!, 'up')
+                    }
+                    className={`rounded border px-2 py-0.5 ${
+                      message.feedback === 'up'
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
+                        : 'border-(--border) hover:border-(--primary)'
+                    }`}
+                  >
+                    👍
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Thumbs down"
+                    onClick={() =>
+                      void handleFeedback(message.id, message.logId!, 'down')
+                    }
+                    className={`rounded border px-2 py-0.5 ${
+                      message.feedback === 'down'
+                        ? 'border-red-600 bg-red-50 text-red-700'
+                        : 'border-(--border) hover:border-(--primary)'
+                    }`}
+                  >
+                    👎
+                  </button>
+                </div>
+              )}
             </div>
           ))
         )}
@@ -355,7 +536,7 @@ export default function ChatClient({
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about net sales by region, brand, or date..."
           disabled={isStreaming}
-          className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--foreground)] outline-none focus:border-[var(--primary)] disabled:opacity-60"
+          className="flex-1 rounded-lg border border-(--border) bg-(--surface) px-4 py-2.5 text-sm text-(--foreground) outline-none focus:border-(--primary) disabled:opacity-60"
         />
 
         {isStreaming ? (
@@ -370,7 +551,7 @@ export default function ChatClient({
           <button
             type="submit"
             disabled={!input.trim()}
-            className="rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-(--primary) px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Send
           </button>
