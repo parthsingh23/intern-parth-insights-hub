@@ -1,6 +1,7 @@
 from .brand import Brand
 from .chat_log import ChatLog
 from .distributor import Distributor
+from .doc_chunk import DocChunk
 from .region import Region
 from .role_permission import RolePermission
 from .sale import Sale
@@ -18,4 +19,5 @@ __all__ = [
     "RolePermission",
     "User",
     "ChatLog",
+    "DocChunk",
 ]
