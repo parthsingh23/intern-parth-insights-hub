@@ -1913,7 +1913,7 @@ Install Ollama from <https://ollama.com>, then pull the model:
 ollama pull llama3.1:8b
 ```
 
-*(On laptops with 8 GB RAM, use `ollama pull llama3.2:3b` instead.)*
+_(On laptops with 8 GB RAM, use `ollama pull llama3.2:3b` instead.)_
 
 ### 2. Configure environment variables
 
@@ -1963,20 +1963,20 @@ pytest backend/tests/test_llm_and_chat.py -v
 
 ## Week 8 Files
 
-| File | Description |
-| ---- | ----------- |
-| `backend/app/llm/client.py` | Thin Ollama wrapper with config settings, retries, tool calling, and token/duration logging |
-| `backend/app/llm/prompts/chat_system_v1.md` | Versioned system prompt for the `/chat` assistant |
-| `backend/llm_lab/prompts/classify_v1.md` | Plain baseline classification prompt |
-| `backend/llm_lab/prompts/classify_v2.md` | Improved prompt with definitions, SKU catalog, two examples, and prompt-injection rules |
-| `backend/app/services/chat_service.py` | SSE streaming loop and scoped `get_total_sales` tool execution |
-| `backend/app/routers/chat.py` | Authenticated `POST /chat` endpoint requiring `use_ai_chat` |
-| `frontend/src/app/api/chat/route.ts` | Same-origin streaming SSE proxy route |
-| `frontend/src/app/chat/page.tsx` | Protected `/chat` page |
-| `frontend/src/components/chat/ChatClient.tsx` | Chat UI with streaming tokens, tool-use indicator, and Stop button |
-| `backend/tests/test_llm_and_chat.py` | 13 mocked unit/API tests for classifier, retry, tool loop, scope, and permissions |
-| `docs/week08-my-labels.csv` | Manual ground-truth labels for 10 notes |
-| `docs/week08-prompt-report.md` | Prompt comparison report, failure analysis, token counts, and throughput |
+| File                                          | Description                                                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `backend/app/llm/client.py`                   | Thin Ollama wrapper with config settings, retries, tool calling, and token/duration logging |
+| `backend/app/llm/prompts/chat_system_v1.md`   | Versioned system prompt for the `/chat` assistant                                           |
+| `backend/llm_lab/prompts/classify_v1.md`      | Plain baseline classification prompt                                                        |
+| `backend/llm_lab/prompts/classify_v2.md`      | Improved prompt with definitions, SKU catalog, two examples, and prompt-injection rules     |
+| `backend/app/services/chat_service.py`        | SSE streaming loop and scoped `get_total_sales` tool execution                              |
+| `backend/app/routers/chat.py`                 | Authenticated `POST /chat` endpoint requiring `use_ai_chat`                                 |
+| `frontend/src/app/api/chat/route.ts`          | Same-origin streaming SSE proxy route                                                       |
+| `frontend/src/app/chat/page.tsx`              | Protected `/chat` page                                                                      |
+| `frontend/src/components/chat/ChatClient.tsx` | Chat UI with streaming tokens, tool-use indicator, and Stop button                          |
+| `backend/tests/test_llm_and_chat.py`          | 13 mocked unit/API tests for classifier, retry, tool loop, scope, and permissions           |
+| `docs/week08-my-labels.csv`                   | Manual ground-truth labels for 10 notes                                                     |
+| `docs/week08-prompt-report.md`                | Prompt comparison report, failure analysis, token counts, and throughput                    |
 
 ---
 
@@ -2028,23 +2028,79 @@ Evaluation results (`docs/week09-eval-report.md`) improved from **12/18** (Run 1
 
 ## Week 9 Files
 
-| File | Description |
-| ---- | ----------- |
-| `docs/schema_for_llm.md` | Plain-language schema, column types, relationships, and business calculation rules |
-| `alembic/versions/2efe0b2bc8fc_create_v_sales_scoped_and_chat_log.py` | Creates `v_sales_scoped` and `chat_log` table |
-| `alembic/versions/6f53db21a851_fail_closed_v_sales_scoped.py` | Updates `v_sales_scoped` to fail closed when scope GUCs are unset |
-| `scripts/setup_readonly_role.py` | Creates/configures `readonly_app` role (`SELECT` on `v_sales_scoped`, `statement_timeout = '5s'`) |
-| `backend/app/llm/sql_validator.py` | `sqlglot` PostgreSQL AST validator and `LIMIT 200` enforcer |
-| `backend/app/llm/prompts/chat_system_v2.md`–`v4.md` | Versioned Text-to-SQL system prompts across evaluation iterations |
-| `backend/app/models/chat_log.py` | SQLAlchemy model for `chat_log` |
-| `backend/app/services/chat_service.py` | `run_sql` execution, 2-retry self-correction, guardrails, scope checks, and `chat_log` persistence |
-| `backend/app/routers/chat.py` | `POST /chat` SSE streaming and `POST /chat/feedback` ownership-checked endpoint |
-| `frontend/src/components/chat/ChatClient.tsx` | Extended chat UI with SQL code block, result table, chart, and thumbs feedback |
-| `frontend/src/components/chat/ChatChart.tsx` | Recharts bar/line chart renderer for two-column series |
-| `frontend/src/app/api/chat/feedback/route.ts` | Next.js API proxy for `POST /chat/feedback` |
-| `scripts/eval_ask_data.py` | Automated 22-question evaluation harness |
-| `docs/eval_run3.json` | Final evaluation run JSON artifact (`16/18` answerable, `4/4` guardrails) |
-| `docs/week09-eval-report.md` | Evaluation report across 3 runs with error classifications |
-| `docs/week09-hostile-prompt-report.md` | Supplementary `H01`–`H08` hostile-prompt security test report |
-| `backend/tests/test_sql_validator.py` | 24 unit tests for AST validation and `LIMIT`/`FETCH` bypasses |
-| `backend/tests/test_text_to_sql.py` | 20 tests for self-correction, guardrails, scope isolation, feedback, and `readonly_app` |
+| File                                                                  | Description                                                                                        |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `docs/schema_for_llm.md`                                              | Plain-language schema, column types, relationships, and business calculation rules                 |
+| `alembic/versions/2efe0b2bc8fc_create_v_sales_scoped_and_chat_log.py` | Creates `v_sales_scoped` and `chat_log` table                                                      |
+| `alembic/versions/6f53db21a851_fail_closed_v_sales_scoped.py`         | Updates `v_sales_scoped` to fail closed when scope GUCs are unset                                  |
+| `scripts/setup_readonly_role.py`                                      | Creates/configures `readonly_app` role (`SELECT` on `v_sales_scoped`, `statement_timeout = '5s'`)  |
+| `backend/app/llm/sql_validator.py`                                    | `sqlglot` PostgreSQL AST validator and `LIMIT 200` enforcer                                        |
+| `backend/app/llm/prompts/chat_system_v2.md`–`v4.md`                   | Versioned Text-to-SQL system prompts across evaluation iterations                                  |
+| `backend/app/models/chat_log.py`                                      | SQLAlchemy model for `chat_log`                                                                    |
+| `backend/app/services/chat_service.py`                                | `run_sql` execution, 2-retry self-correction, guardrails, scope checks, and `chat_log` persistence |
+| `backend/app/routers/chat.py`                                         | `POST /chat` SSE streaming and `POST /chat/feedback` ownership-checked endpoint                    |
+| `frontend/src/components/chat/ChatClient.tsx`                         | Extended chat UI with SQL code block, result table, chart, and thumbs feedback                     |
+| `frontend/src/components/chat/ChatChart.tsx`                          | Recharts bar/line chart renderer for two-column series                                             |
+| `frontend/src/app/api/chat/feedback/route.ts`                         | Next.js API proxy for `POST /chat/feedback`                                                        |
+| `scripts/eval_ask_data.py`                                            | Automated 22-question evaluation harness                                                           |
+| `docs/eval_run3.json`                                                 | Final evaluation run JSON artifact (`16/18` answerable, `4/4` guardrails)                          |
+| `docs/week09-eval-report.md`                                          | Evaluation report across 3 runs with error classifications                                         |
+| `docs/week09-hostile-prompt-report.md`                                | Supplementary `H01`–`H08` hostile-prompt security test report                                      |
+| `backend/tests/test_sql_validator.py`                                 | 24 unit tests for AST validation and `LIMIT`/`FETCH` bypasses                                      |
+| `backend/tests/test_text_to_sql.py`                                   | 20 tests for self-correction, guardrails, scope isolation, feedback, and `readonly_app`            |
+
+---
+
+# Week 10: RAG (Ask the Documents)
+
+## Overview
+
+Week 10 extends the AI assistant with Retrieval-Augmented Generation (RAG) over five synthetic company policy, trade scheme, field sales, returns/claims, and product catalogue documents (`D:/week10-inputs/week10_documents/`). The assistant routes numerical sales questions to `run_sql`, policy/product questions to `search_docs`, and mixed questions to both tools.
+
+## Architecture & Key Components
+
+1. **PostgreSQL + `pgvector` (`0004_doc_chunks`)**:
+   - Enables `vector` extension (`1.0.0` on PostgreSQL `18.7`) and creates `doc_chunks` (`chunk_id`, `doc_name`, `heading`, `text`, `token_count`, `content_hash`, `embedding vector(384)`) with an HNSW cosine similarity index (`vector_cosine_ops`).
+   - SQLAlchemy model: `backend/app/models/doc_chunk.py`.
+2. **Local Embeddings (`BAAI/bge-small-en-v1.5`)**:
+   - Configured via `EMBEDDING_MODEL=BAAI/bge-small-en-v1.5` and `EMBEDDING_DIMENSION=384` in `.env` / `backend/app/config.py` using `sentence-transformers==6.3.0` and `pgvector==0.5.1`.
+   - Loaded once via `@lru_cache` in `backend/app/services/rag_service.py` and shared across ingestion, retrieval, and evaluation.
+3. **Idempotent Ingestion (`scripts/ingest_docs.py`)**:
+   - Splits Markdown documents by `##` heading (splitting sections over ~300 tokens on paragraph/sentence/list boundaries), hashes chunk content, skips unchanged chunks on re-run, upserts new/changed chunks, and removes stale chunks.
+4. **Semantic Retrieval & Chat Integration (`rag_service.py`, `chat_service.py`, `chat_system_v5.md`)**:
+   - `search_docs(query, k=4)` queries `doc_chunks` via cosine distance and returns `chunk_id`, `document`, `heading`, `text`, and `score`.
+   - `stream_chat_events` exposes both `run_sql` and `search_docs`, emits SSE `citations` events, enforces `[document, heading]` citations and `"I could not find this in the documents."` abstention, and treats retrieved passages as untrusted data.
+5. **Frontend Citation UI (`frontend/src/components/chat/ChatClient.tsx`)**:
+   - Displays clickable `[document, heading]` citation chips beneath assistant responses; clicking a chip opens a side panel showing the exact retrieved passage and similarity score.
+
+## Setup & Commands
+
+```bash
+# 1. Apply migration 0004_doc_chunks
+alembic upgrade head
+
+# 2. Ingest the five Markdown documents (idempotent)
+python scripts/ingest_docs.py
+
+# 3. Run RAG evaluation (26 eval questions + 5 mixed-tool questions)
+python scripts/eval_rag.py --k 4 --output-json docs/week10_eval_k4.json
+
+# 4. Run backend & frontend tests
+pytest backend/tests/test_rag.py -v
+cd frontend && npm test
+```
+
+## Week 10 Files
+
+| File                                               | Description                                                                                          |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `alembic/versions/b1a2c3d4e5f6_0004_doc_chunks.py` | Enables `pgvector` and creates `doc_chunks` with HNSW cosine index                                   |
+| `backend/app/models/doc_chunk.py`                  | SQLAlchemy model for `doc_chunks`                                                                    |
+| `backend/app/services/rag_service.py`              | Chunking, `BAAI/bge-small-en-v1.5` embeddings, and `search_docs(query, k=4)`                         |
+| `backend/app/llm/prompts/chat_system_v5.md`        | Dual-tool system prompt (`run_sql` + `search_docs`), citations, abstention, injection boundary       |
+| `scripts/ingest_docs.py`                           | Idempotent CLI ingestion pipeline                                                                    |
+| `scripts/eval_rag.py`                              | Evaluation harness for retrieval, answer accuracy, LLM-judge, citations, abstention, and mixed tools |
+| `docs/week10-rag-report.md`                        | Chunking and `k` experiment results (`heading` vs `fixed`, `k=2/4/8`)                                |
+| `docs/week10-injection-test.md`                    | Prompt-injection test report and corpus restoration evidence                                         |
+| `backend/tests/test_rag.py`                        | Automated unit/integration tests for RAG (mocked embeddings & LLM)                                   |
+| `frontend/src/components/chat/ChatClient.test.tsx` | Vitest tests for citation chips and source passage side panel                                        |
