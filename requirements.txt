@@ -33,3 +33,5 @@ pwdlib[argon2]==0.4.2
 PyJWT==2.15.1
 ollama==0.6.5
 sqlglot==30.40.0
+pgvector==0.5.1
+sentence-transformers==6.3.0

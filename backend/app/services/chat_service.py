@@ -22,12 +22,13 @@ from backend.app.llm.sql_validator import SQLValidationError, validate_sql
 from backend.app.models.chat_log import ChatLog
 from backend.app.models.user import User
 from backend.app.schemas.chat import ChatMessage
+from backend.app.services.rag_service import search_docs
 from backend.app.services.sales_service import SalesService
 
 logger = logging.getLogger(__name__)
 
 CHAT_PROMPT_PATH = (
-    Path(__file__).resolve().parents[1] / "llm" / "prompts" / "chat_system_v4.md"
+    Path(__file__).resolve().parents[1] / "llm" / "prompts" / "chat_system_v5.md"
 )
 
 MAX_TOOL_ROUNDS = 5
@@ -51,6 +52,27 @@ RUN_SQL_TOOL: dict[str, Any] = {
                 },
             },
             "required": ["sql"],
+        },
+    },
+}
+
+SEARCH_DOCS_TOOL: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": "search_docs",
+        "description": (
+            "Search company policy, trade scheme, field sales, returns/claims, "
+            "and product catalogue documents. Use for policy and product questions."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Natural-language search query for the documents.",
+                },
+            },
+            "required": ["query"],
         },
     },
 }
@@ -110,9 +132,9 @@ _MISSING_COST_INTENT_RE = re.compile(
 
 _FORECAST_INTENT_RE = re.compile(
     r"(?:\b(?:forecast|predict|prediction|projection|will\s+our|will\s+net\s+sales\s+be|will\s+sales\s+be|future\s+sales|expected\s+sales)\b"
-    r"|\b(?:oct|october|nov|november|dec|december)\s+2026\b"
-    r"|\b(?:202[7-9]|203\d)\b"
-    r"|\b(?:q[34]\s*(?:fy\s*)?2026|h2\s*(?:fy\s*)?2026)\b)",
+    r"|\b(?:oct|october|nov|november|dec|december)\s+2026\b(?=.*\b(?:sales|revenue|net\s+value|units|qty|quantity|forecast|predict)\b)"
+    r"|\b(?:202[7-9]|203\d)\b(?=.*\b(?:sales|revenue|net\s+value|units|qty|quantity|forecast|predict)\b)"
+    r"|\b(?:q[34]\s*(?:fy\s*)?2026|h2\s*(?:fy\s*)?2026)\b(?=.*\b(?:sales|revenue|net\s+value|units|qty|quantity|forecast|predict)\b))",
     re.IGNORECASE,
 )
 
@@ -120,6 +142,30 @@ _TIME_COL_HINT_RE = re.compile(
     r"(month|date|period|year|quarter|week|day)",
     re.IGNORECASE,
 )
+
+_PACK_SIZE_RE = re.compile(
+    r"\b(\d+(?:\.\d+)?)\s*(ml|l|litre|litres|liter|liters|g|gm|gms|gram|grams|kg|kgs)\b",
+    re.IGNORECASE,
+)
+
+_SQL_METRIC_HINT_RE = re.compile(
+    r"\b(net\s+sales|gross\s+sales|total\s+sales|returns?\s+value|total\s+value\s+of\s+returns|units\s+sold|how\s+many\s+units|highest\s+net\s+sales|top\s+\d+\s+skus?|monthly\s+net\s+sales)\b",
+    re.IGNORECASE,
+)
+
+_NET_OF_RETURNS_RE = re.compile(
+    r"\bnet\s+(?:of\s+returns|sales|units)\b",
+    re.IGNORECASE,
+)
+
+_EXCLUDE_RETURNS_SQL_RE = re.compile(
+    r"\bis_return\s*=\s*false\b|\bnot\s+is_return\b",
+    re.IGNORECASE,
+)
+
+_FISCAL_YEAR_RE = re.compile(r"\bFY\s*(20\d{2}-\d{2})\b", re.IGNORECASE)
+
+_ALL_SIZES_RE = re.compile(r"\ball\s+sizes\b", re.IGNORECASE)
 
 _REGION_NAMES: tuple[str, ...] = ("North", "South", "East", "West")
 _REGION_RE = re.compile(r"\b(north|south|east|west)\b", re.IGNORECASE)
@@ -366,6 +412,313 @@ def _check_guardrails(user_text: str) -> str | None:
     return None
 
 
+def _expand_pack_size_variants(num_str: str, unit: str) -> set[str]:
+    u = unit.lower()
+    val = float(num_str)
+    variants = {f"{num_str} {u}", f"{num_str}{u}"}
+    if u in {"l", "litre", "litres", "liter", "liters"}:
+        ml_val = int(round(val * 1000))
+        variants.update(
+            {
+                f"{num_str} l",
+                f"{num_str} litre",
+                f"{num_str} liter",
+                f"{ml_val} ml",
+                f"{ml_val}ml",
+            }
+        )
+    elif u in {"kg", "kgs"}:
+        g_val = int(round(val * 1000))
+        variants.update({f"{num_str} kg", f"{g_val} g", f"{g_val} gm", f"{g_val}g"})
+    elif u in {"g", "gm", "gms", "gram", "grams"}:
+        variants.update({f"{num_str} g", f"{num_str} gm", f"{num_str}g"})
+    elif u == "ml":
+        variants.update({f"{num_str} ml", f"{num_str}ml"})
+    return variants
+
+
+def _find_missing_pack_sizes(
+    user_text: str,
+    citations: list[dict[str, Any]],
+) -> list[str]:
+    if not citations:
+        return []
+    matches = _PACK_SIZE_RE.findall(user_text)
+    if not matches:
+        return []
+    corpus = re.sub(
+        r"\s+",
+        " ",
+        " ".join(str(c.get("text", "")) for c in citations).lower(),
+    )
+    missing: list[str] = []
+    for num_str, unit in matches:
+        variants = _expand_pack_size_variants(num_str, unit)
+        if not any(v in corpus for v in variants):
+            missing.append(f"{num_str} {unit}")
+    return missing
+
+
+def _find_missing_fiscal_years(
+    user_text: str,
+    citations: list[dict[str, Any]],
+) -> list[str]:
+    if not citations:
+        return []
+    matches = _FISCAL_YEAR_RE.findall(user_text)
+    if not matches:
+        return []
+    corpus = " ".join(str(c.get("text", "")) for c in citations).lower()
+    return [fy for fy in matches if fy.lower() not in corpus]
+
+
+_NUMERIC_CONDITION_RE = re.compile(
+    r"(?:Rs\.?\s*[\d,]+(?:\.\d+)?|\b\d+(?:\.\d+)?%|\b\d+\s+(?:calendar\s+days?|working\s+days?|days?|months?)\b)",
+    re.IGNORECASE,
+)
+
+_CONDITION_STOPWORDS = frozenset(
+    {
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "can",
+        "do",
+        "does",
+        "for",
+        "from",
+        "get",
+        "how",
+        "if",
+        "in",
+        "is",
+        "it",
+        "of",
+        "on",
+        "or",
+        "that",
+        "the",
+        "this",
+        "to",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "why",
+        "will",
+        "with",
+    }
+)
+
+_GENERIC_DOMAIN_WORDS = frozenset(
+    {
+        "distributor",
+        "distributors",
+        "dms",
+        "policy",
+        "company",
+        "product",
+        "products",
+        "value",
+        "case",
+        "cases",
+        "month",
+        "months",
+        "day",
+        "days",
+        "year",
+        "years",
+        "navratna",
+        "kesh",
+        "king",
+        "boroplus",
+        "zandu",
+        "dermicool",
+        "fair",
+        "handsome",
+        "mentho",
+        "plus",
+        "chyawanprash",
+        "pancharishta",
+        "deodorant",
+        "ayurvedic",
+        "cool",
+        "balm",
+        "oil",
+        "talc",
+        "cream",
+        "lotion",
+        "powder",
+        "spray",
+    }
+)
+
+_WORD_NUMBERS: dict[str, str] = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+    "fifteen": "15",
+    "twenty": "20",
+    "thirty": "30",
+    "forty": "40",
+    "forty-five": "45",
+    "fifty": "50",
+    "ninety": "90",
+}
+
+
+def _extract_query_stems(text: str, *, exclude_generic: bool = False) -> set[str]:
+    stems: set[str] = set()
+    for tok in re.split(r"[^a-z0-9]+", text.lower()):
+        if len(tok) <= 2 or tok in _CONDITION_STOPWORDS:
+            continue
+        if exclude_generic and tok in _GENERIC_DOMAIN_WORDS:
+            continue
+        stems.add(tok[:5] if len(tok) >= 6 else tok)
+    return stems
+
+
+def _condition_present_in_answer(condition: str, answer_norm: str) -> bool:
+    cond_norm = re.sub(r"\s+", " ", condition.lower()).strip()
+    norm_with_digits = answer_norm
+    for word, digit in _WORD_NUMBERS.items():
+        norm_with_digits = re.sub(rf"\b{word}\b", digit, norm_with_digits)
+    if cond_norm in norm_with_digits:
+        return True
+    digits_match = re.search(r"[\d,]+(?:\.\d+)?", cond_norm)
+    if not digits_match:
+        return True
+    num_token = digits_match.group(0)
+    num_plain = num_token.replace(",", "")
+    has_num = num_token in norm_with_digits or num_plain in norm_with_digits
+    if not has_num:
+        return False
+    if "day" in cond_norm:
+        return "day" in norm_with_digits
+    if "month" in cond_norm:
+        return "month" in norm_with_digits
+    return True
+
+
+def _find_missing_evidence_conditions(
+    user_text: str,
+    draft_answer: str,
+    citations: list[dict[str, Any]],
+) -> tuple[list[str], list[dict[str, Any]]]:
+    if not citations or not draft_answer.strip():
+        return [], []
+    answer_norm = re.sub(r"\s+", " ", draft_answer.lower()).strip()
+    if "could not find" in answer_norm:
+        return [], []
+
+    topic_stems = _extract_query_stems(user_text, exclude_generic=True)
+    if not topic_stems:
+        return [], []
+
+    missing: list[str] = []
+    relevant_citations: list[dict[str, Any]] = []
+    seen_conditions: set[str] = set()
+
+    for citation in citations:
+        heading = str(citation.get("heading", ""))
+        text = str(citation.get("text", ""))
+        heading_stems = _extract_query_stems(heading, exclude_generic=True)
+        body_stems = _extract_query_stems(text, exclude_generic=True)
+        heading_overlap = len(topic_stems & heading_stems)
+        total_overlap = len(topic_stems & (heading_stems | body_stems))
+
+        if heading_overlap == 0 and total_overlap < 2:
+            continue
+
+        chunk_missing: list[str] = []
+        for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+            sentence_clean = sentence.strip()
+            if not sentence_clean:
+                continue
+            sentence_stems = _extract_query_stems(sentence_clean, exclude_generic=True)
+            if not (topic_stems & sentence_stems) and heading_overlap == 0:
+                continue
+            if not (topic_stems & sentence_stems) and not any(
+                stem in sentence_stems for stem in heading_stems
+            ):
+                continue
+            for cond in _NUMERIC_CONDITION_RE.findall(sentence_clean):
+                cond_key = re.sub(r"\s+", " ", cond.lower()).strip()
+                if cond_key in seen_conditions:
+                    continue
+                if not _condition_present_in_answer(cond, answer_norm):
+                    seen_conditions.add(cond_key)
+                    chunk_missing.append(
+                        f"[{citation.get('document')}, {heading}]: {cond} ({sentence_clean})"
+                    )
+        if chunk_missing:
+            missing.extend(chunk_missing)
+            relevant_citations.append(citation)
+
+    return missing, relevant_citations
+
+
+_INDIAN_LAKH_RE = re.compile(r"\bRs\.?\s*(\d{1,2}(?:,\d{2})+,\d{3})\b", re.IGNORECASE)
+
+
+def _indian_number_note(text: str) -> str | None:
+    matches = _INDIAN_LAKH_RE.findall(text)
+    if not matches:
+        return None
+    parts = [f"Rs {m} = {int(m.replace(',', '')):,}" for m in dict.fromkeys(matches)]
+    return "Indian numbering note: " + "; ".join(parts) + " (compare by numeric value)."
+
+
+def execute_search_docs(
+    query: str,
+    k: int = 4,
+    db: Session | None = None,
+) -> dict[str, Any]:
+    cleaned = query.strip()
+    if not cleaned:
+        return {
+            "error": "invalid_arguments",
+            "message": "Search query cannot be empty.",
+            "results": [],
+        }
+    try:
+        results = search_docs(query=cleaned, k=k, db=db)
+    except ValueError as exc:
+        return {"error": "invalid_arguments", "message": str(exc), "results": []}
+    except Exception:
+        logger.exception("Document search failed for query=%r", cleaned)
+        return {
+            "error": "search_error",
+            "message": "Document search is temporarily unavailable.",
+            "results": [],
+        }
+    return {
+        "query": cleaned,
+        "count": len(results),
+        "results": results,
+        "note": (
+            "Answer only from these passages. Include ALL applicable conditions, "
+            "thresholds, caps, and timelines (for example both eligibility windows "
+            "and percentage caps, or both credit hold and minimum order rules if "
+            "both apply). Verify exact pack sizes, units, and fiscal years match; "
+            "if missing, say: I could not find this in the documents."
+        ),
+    }
+
+
 def execute_run_sql(
     user: User,
     raw_sql: str,
@@ -572,18 +925,50 @@ def stream_chat_events(
     last_sql: str | None = None
     last_row_count: int | None = None
     sql_error_count = 0
+    collected_citations: list[dict[str, Any]] = []
+    seen_chunk_ids: set[str] = set()
+    active_tools = [RUN_SQL_TOOL, SEARCH_DOCS_TOOL]
+    used_sales_tool = False
+    sql_nudge_sent = False
 
     try:
         response = llm_client.chat(
             messages=llm_messages,
             task="chat",
             temperature=0.0,
-            tools=[RUN_SQL_TOOL],
+            tools=active_tools,
         )
 
         tool_round = 0
 
-        while response.tool_calls:
+        while True:
+            if not response.tool_calls:
+                if (
+                    not used_sales_tool
+                    and not sql_nudge_sent
+                    and _SQL_METRIC_HINT_RE.search(last_user_text)
+                    and tool_round < MAX_TOOL_ROUNDS
+                ):
+                    sql_nudge_sent = True
+                    llm_messages.append(
+                        {
+                            "role": "system",
+                            "content": (
+                                "You have not called the `run_sql` tool yet to retrieve "
+                                "the sales figures from `v_sales_scoped`. Call `run_sql` "
+                                "now instead of writing SQL in plain text."
+                            ),
+                        }
+                    )
+                    response = llm_client.chat(
+                        messages=llm_messages,
+                        task="chat",
+                        temperature=0.0,
+                        tools=active_tools,
+                    )
+                    continue
+                break
+
             if tool_round >= MAX_TOOL_ROUNDS:
                 logger.warning(
                     "Chat tool-call limit reached | user_id=%s limit=%d",
@@ -626,16 +1011,44 @@ def stream_chat_events(
                                 "display": "Running SQL query",
                             }
                         )
-                        tool_result = execute_run_sql(
-                            user=user,
-                            raw_sql=raw_sql,
-                            readonly_session_factory=readonly_session_factory,
-                        )
+                        if _NET_OF_RETURNS_RE.search(
+                            last_user_text
+                        ) and _EXCLUDE_RETURNS_SQL_RE.search(raw_sql):
+                            tool_result = {
+                                "error": "semantic_error",
+                                "message": (
+                                    "Do not filter `is_return = FALSE` or `NOT is_return` "
+                                    "when computing net of returns, net sales, or net units, "
+                                    "because credit notes already have negative quantity and "
+                                    "net_value. Remove that filter and retry."
+                                ),
+                            }
+                        elif (
+                            _ALL_SIZES_RE.search(last_user_text)
+                            and "brand_name" in raw_sql.lower()
+                            and "sku_name" not in raw_sql.lower()
+                        ):
+                            tool_result = {
+                                "error": "semantic_error",
+                                "message": (
+                                    "When asked for a product across 'all sizes' (for example "
+                                    "'Zandu Balm (all sizes)'), filter by `sku_name ILIKE "
+                                    "'<product>%'` instead of `brand_name`, because the brand "
+                                    "may include other distinct products."
+                                ),
+                            }
+                        else:
+                            tool_result = execute_run_sql(
+                                user=user,
+                                raw_sql=raw_sql,
+                                readonly_session_factory=readonly_session_factory,
+                            )
                         if "error" in tool_result:
                             sql_error_count += 1
                             if sql_error_count > MAX_SQL_CORRECTIONS:
                                 tool_result["final_attempt"] = True
                         else:
+                            used_sales_tool = True
                             last_sql = tool_result["sql"]
                             last_row_count = tool_result["row_count"]
                             yield _sse_event(
@@ -660,6 +1073,39 @@ def stream_chat_events(
                             )
                             if chart_payload is not None:
                                 yield _sse_event(chart_payload)
+                elif tool_call.name == "search_docs":
+                    raw_query = str(tool_call.arguments.get("query", "")).strip()
+                    raw_k = tool_call.arguments.get("k", 4)
+                    try:
+                        k_val = int(raw_k) if raw_k is not None else 4
+                    except (TypeError, ValueError):
+                        k_val = 4
+                    yield _sse_event(
+                        {
+                            "type": "tool",
+                            "name": "search_docs",
+                            "arguments": {"query": raw_query, "k": k_val},
+                            "display": f"Searching documents: {raw_query}",
+                        }
+                    )
+                    tool_result = execute_search_docs(
+                        query=raw_query,
+                        k=k_val,
+                        db=db,
+                    )
+                    for item in tool_result.get("results", []):
+                        cid = str(item.get("chunk_id") or "")
+                        key = cid or f"{item.get('document')}::{item.get('heading')}"
+                        if key not in seen_chunk_ids:
+                            seen_chunk_ids.add(key)
+                            collected_citations.append(item)
+                    if collected_citations:
+                        yield _sse_event(
+                            {
+                                "type": "citations",
+                                "citations": collected_citations,
+                            }
+                        )
                 elif tool_call.name == "get_total_sales":
                     effective_args = {
                         key: value
@@ -687,6 +1133,8 @@ def stream_chat_events(
                         arguments=effective_args,
                         allow_date_filters=allow_date_filters,
                     )
+                    if "error" not in tool_result:
+                        used_sales_tool = True
                 else:
                     tool_result = {
                         "error": "unknown_tool",
@@ -701,9 +1149,7 @@ def stream_chat_events(
                     }
                 )
 
-            next_tools = (
-                None if sql_error_count > MAX_SQL_CORRECTIONS else [RUN_SQL_TOOL]
-            )
+            next_tools = None if sql_error_count > MAX_SQL_CORRECTIONS else active_tools
             response = llm_client.chat(
                 messages=llm_messages,
                 task="chat",
@@ -711,8 +1157,81 @@ def stream_chat_events(
                 tools=next_tools,
             )
 
+        missing_sizes = _find_missing_pack_sizes(last_user_text, collected_citations)
+        missing_fys = (
+            _find_missing_fiscal_years(last_user_text, collected_citations)
+            if not used_sales_tool
+            else []
+        )
+        if missing_sizes or missing_fys:
+            reasons: list[str] = []
+            if missing_sizes:
+                reasons.append(
+                    f"requested pack size(s) ({', '.join(missing_sizes)}) do NOT appear in any retrieved passage"
+                )
+            if missing_fys:
+                reasons.append(
+                    f"requested fiscal year(s) (FY {', FY '.join(missing_fys)}) do NOT appear in any retrieved passage"
+                )
+            llm_messages.append(
+                {
+                    "role": "user",
+                    "content": (
+                        f"Verification notice: The {'; and '.join(reasons)}. "
+                        "Do not substitute another pack size or another fiscal year. "
+                        "Respond ONLY with: I could not find this in the documents."
+                    ),
+                }
+            )
+            stream_messages = llm_messages
+        else:
+            missing_conditions, relevant_citations = (
+                _find_missing_evidence_conditions(
+                    last_user_text, response.content, collected_citations
+                )
+                if collected_citations and not used_sales_tool
+                else ([], [])
+            )
+            if missing_conditions:
+                evidence_block = "\n\n".join(
+                    f"[{c.get('document')}, {c.get('heading')}]:\n{c.get('text')}"
+                    for c in collected_citations
+                )
+                missing_block = "\n".join(f"- {m}" for m in missing_conditions[:4])
+                num_note = _indian_number_note(f"{last_user_text}\n{evidence_block}")
+                num_note_line = f"\n{num_note}\n" if num_note else ""
+                stream_messages = [
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are a factual assistant. Output ONLY the direct final "
+                            "answer to the user's question—never write 'Here is the "
+                            "revised answer' or mention drafts/revisions. Include all "
+                            "relevant conditions, amounts, and durations from the "
+                            "retrieved evidence, verify any numeric comparisons, cite as "
+                            "[document, heading], and never invent facts or emit tool calls."
+                        ),
+                    },
+                    {
+                        "role": "user",
+                        "content": (
+                            f"Question: {last_user_text}\n\n"
+                            f"Retrieved evidence:\n{evidence_block}\n\n"
+                            f"Draft answer:\n{response.content}\n\n"
+                            f"Relevant conditions from the retrieved evidence omitted in the draft:\n"
+                            f"{missing_block}\n"
+                            f"{num_note_line}\n"
+                            "Write a concise, direct final answer that corrects any numeric "
+                            "comparison errors in the draft and includes every applicable "
+                            "condition above, citing [document, heading]."
+                        ),
+                    },
+                ]
+            else:
+                stream_messages = llm_messages
+
         for chunk in llm_client.stream_chat(
-            messages=llm_messages,
+            messages=stream_messages,
             task="chat",
             temperature=0.0,
         ):
