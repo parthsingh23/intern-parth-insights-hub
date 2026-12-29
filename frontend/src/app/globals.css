@@ -1,16 +1,50 @@
 @import 'tailwindcss';
 
 :root {
-  --background: #f4f6fb;
-  --foreground: #0f172a;
+  /* Editorial Business Intelligence palette */
+  --background: #f4f0e7;
+  --foreground: #202a25;
   --surface: #ffffff;
-  --surface-subtle: #f8fafc;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --primary-soft: #eef2ff;
-  --border: #e2e8f0;
+  --surface-subtle: #faf8f3;
+  --surface-muted: #ebe6da;
+  --text-secondary: #525c55;
+  --text-muted: #626b64;
+
+  /* Brand & accents */
+  --primary: #183d35;
+  --primary-hover: #122e28;
+  --primary-soft: #e6eee9;
+  --sage: #a7b8a5;
+  --sage-deep: #4f6b5d;
+  --accent: #c87553;
+  --accent-soft: #f9ede7;
+  --gold: #c5a15d;
+  --gold-soft: #f8f2e4;
+
+  /* Borders & semantic status */
+  --border: #dedccf;
+  --border-strong: #c8c4b4;
+  --positive: #1b5e4b;
+  --positive-soft: #e6f2ee;
+  --negative: #a63d2f;
+  --negative-soft: #fbece9;
+  --warning: #8c6219;
+  --warning-soft: #faf3e3;
+
+  /* Chart series (colour-blind aware) */
+  --series-1: #183d35;
+  --series-2: #c87553;
+  --series-3: #c5a15d;
+  --series-4: #4f6b5d;
+  --series-5: #2f5d62;
+  --series-6: #8e5a47;
+  --series-7: #6b7f6e;
+  --series-8: #9c7d3c;
+
+  /* Typography */
+  --font-serif-editorial: var(--font-newsreader), Georgia, 'Times New Roman', serif;
+  --font-sans-ui: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono-code: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -22,7 +56,18 @@
     margin: 0;
     background: var(--background);
     color: var(--foreground);
+    font-family: var(--font-sans-ui);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  .font-editorial {
+    font-family: var(--font-serif-editorial);
+  }
+
+  code,
+  pre {
+    font-family: var(--font-mono-code);
   }
 }

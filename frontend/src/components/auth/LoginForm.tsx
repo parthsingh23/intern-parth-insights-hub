@@ -41,7 +41,10 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="username" className="text-sm font-medium text-slate-700">
+        <label
+          htmlFor="username"
+          className="text-xs font-semibold tracking-wide text-(--text-secondary) uppercase"
+        >
           Username
         </label>
         <input
@@ -53,12 +56,15 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
           onChange={(event) => setUsername(event.target.value)}
           required
           disabled={isSubmitting}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-70"
+          className="w-full rounded-md border border-(--border-strong) bg-(--surface) px-3.5 py-2.5 text-sm text-(--foreground) transition outline-none focus:border-(--primary) focus:ring-2 focus:ring-(--primary)/15 disabled:cursor-not-allowed disabled:bg-(--surface-subtle) disabled:opacity-70"
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="text-sm font-medium text-slate-700">
+        <label
+          htmlFor="password"
+          className="text-xs font-semibold tracking-wide text-(--text-secondary) uppercase"
+        >
           Password
         </label>
         <input
@@ -70,13 +76,13 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
           onChange={(event) => setPassword(event.target.value)}
           required
           disabled={isSubmitting}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-70"
+          className="w-full rounded-md border border-(--border-strong) bg-(--surface) px-3.5 py-2.5 text-sm text-(--foreground) transition outline-none focus:border-(--primary) focus:ring-2 focus:ring-(--primary)/15 disabled:cursor-not-allowed disabled:bg-(--surface-subtle) disabled:opacity-70"
         />
       </div>
 
       {error && (
         <p
-          className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700"
+          className="rounded-md border border-[#e3b7b0] bg-(--negative-soft) px-3.5 py-2.5 text-sm font-medium text-(--negative)"
           role="alert"
           aria-live="polite"
         >
@@ -85,7 +91,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
       )}
 
       <button
-        className="mt-1 w-full cursor-pointer rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-2 w-full cursor-pointer rounded-md bg-(--primary) px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-(--primary-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) disabled:cursor-not-allowed disabled:opacity-60"
         type="submit"
         disabled={isSubmitting}
       >

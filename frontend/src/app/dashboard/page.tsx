@@ -25,15 +25,15 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
   return (
     <main className="mx-auto flex max-w-7xl flex-col gap-6">
-      <section className="flex flex-wrap items-end justify-between gap-4">
+      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-4">
         <div>
-          <p className="text-xs font-semibold tracking-widest text-indigo-600 uppercase">
-            EMAMI SALES INTELLIGENCE
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
+            Emami Sales Intelligence
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="font-editorial mt-1 text-3xl font-semibold tracking-tight text-[var(--primary)] sm:text-4xl">
             Sales Dashboard
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
             Monitor sales performance, regional contribution and product trends across
             your selected filters.
           </p>
@@ -44,11 +44,11 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
       {dashboard.filterNotice && (
         <div
-          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          className="rounded-md border border-[#e3d2ab] bg-[var(--warning-soft)] px-4 py-3 text-sm text-[var(--warning)]"
           role="status"
         >
           <span className="font-semibold">Filter adjusted</span>
-          <p className="mt-0.5 text-amber-800">{dashboard.filterNotice}</p>
+          <p className="mt-0.5 text-[var(--foreground)]">{dashboard.filterNotice}</p>
         </div>
       )}
 

@@ -62,9 +62,9 @@ export default function DataTable({
   searchParams = {},
 }: DataTableProps) {
   return (
-    <div className="w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
+    <div className="w-full overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface)]">
       <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+        <thead className="bg-[var(--surface-subtle)] text-[11px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
           <tr>
             {columns.map((column) => {
               const isActive = sortBy === column.key;
@@ -82,8 +82,8 @@ export default function DataTable({
                   key={column.key}
                   scope="col"
                   aria-sort={ariaSort}
-                  className={`border-b border-slate-200 px-4 py-3 whitespace-nowrap ${
-                    isActive ? 'bg-indigo-50/70 text-indigo-700' : ''
+                  className={`border-b border-[var(--border)] px-4 py-3 whitespace-nowrap ${
+                    isActive ? 'bg-[var(--primary-soft)] text-[var(--primary)]' : ''
                   }`}
                 >
                   <Link
@@ -97,8 +97,8 @@ export default function DataTable({
                     }`}
                     className={`inline-flex items-center gap-1.5 no-underline transition ${
                       isActive
-                        ? 'font-bold text-indigo-700'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'font-bold text-[var(--primary)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--foreground)]'
                     }`}
                   >
                     <span>{column.label}</span>
@@ -130,31 +130,34 @@ export default function DataTable({
           </tr>
         </thead>
 
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-[var(--border)]">
           {items.length > 0 ? (
             items.map((item) => (
-              <tr key={item['Invoice No']} className="transition hover:bg-slate-50/80">
-                <td className="px-4 py-3 whitespace-nowrap text-slate-700 tabular-nums">
+              <tr
+                key={item['Invoice No']}
+                className="transition hover:bg-[var(--surface-subtle)]"
+              >
+                <td className="px-4 py-3 whitespace-nowrap text-[var(--text-secondary)] tabular-nums">
                   {item['Invoice Date']}
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-900">
+                <td className="px-4 py-3 whitespace-nowrap font-medium text-[var(--foreground)]">
                   {item['Distributor Name']}
                 </td>
-                <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-slate-600">
+                <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-[var(--text-secondary)]">
                   {item['SKU Code']}
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap text-slate-700">
+                <td className="px-4 py-3 whitespace-nowrap text-[var(--foreground)]">
                   {item['Brand']}
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">
-                  <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                  <span className="inline-flex rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--foreground)]">
                     {item['Channel']}
                   </span>
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap text-slate-700 tabular-nums">
+                <td className="px-4 py-3 whitespace-nowrap text-[var(--foreground)] tabular-nums">
                   {item['Qty']}
                 </td>
-                <td className="px-4 py-3 font-medium whitespace-nowrap text-slate-900 tabular-nums">
+                <td className="px-4 py-3 font-medium whitespace-nowrap text-[var(--primary)] tabular-nums">
                   {formatInr(item['Net Value (INR)'])}
                 </td>
               </tr>
@@ -163,7 +166,7 @@ export default function DataTable({
             <tr>
               <td colSpan={7} className="px-4 py-10">
                 <div className="flex flex-col items-center justify-center gap-3 text-center">
-                  <p className="text-sm font-medium text-slate-600">
+                  <p className="text-sm font-medium text-[var(--text-secondary)]">
                     No sales match these filters
                   </p>
                   <ClearFilters />

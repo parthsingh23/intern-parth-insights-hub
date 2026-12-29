@@ -8,11 +8,13 @@ type ChartCardProps = {
 
 export default function ChartCard({ title, description, children }: ChartCardProps) {
   return (
-    <article className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
-      <header className="mb-3">
+    <article className="flex flex-col rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+      <header className="mb-3 border-b border-[var(--border)] pb-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-          <p className="mt-0.5 text-xs text-slate-500">{description}</p>
+          <h2 className="text-base font-semibold tracking-tight text-[var(--foreground)]">
+            {title}
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{description}</p>
         </div>
       </header>
 
