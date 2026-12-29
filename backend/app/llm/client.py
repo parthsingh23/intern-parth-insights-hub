@@ -1,4 +1,5 @@
 import logging
+import threading
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -10,6 +11,10 @@ import ollama
 from backend.app.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
+
+
+class LLMRequestCancelledError(RuntimeError):
+    """Raised when an in-flight LLM operation is cooperatively cancelled."""
 
 
 @dataclass
@@ -58,12 +63,15 @@ class LLMClient:
         temperature: float = 0.7,
         format: str | dict[str, Any] | None = None,
         tools: list[dict[str, Any]] | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> LLMResponse:
         model = self._select_model(task)
         attempts = self.settings.llm_max_retries + 1
         last_exception: Exception | None = None
 
         for attempt in range(attempts):
+            if cancel_event is not None and cancel_event.is_set():
+                raise LLMRequestCancelledError("LLM chat request cancelled.")
             start_time = time.perf_counter()
             try:
                 response = self.client.chat(
@@ -128,7 +136,13 @@ class LLMClient:
                     backoff,
                     exc,
                 )
-                time.sleep(backoff)
+                if cancel_event is not None:
+                    if cancel_event.wait(backoff):
+                        raise LLMRequestCancelledError(
+                            "LLM chat request cancelled during retry backoff."
+                        ) from exc
+                else:
+                    time.sleep(backoff)
 
         raise RuntimeError("Unreachable retry state") from last_exception
 
@@ -137,16 +151,20 @@ class LLMClient:
         messages: list[dict[str, Any]],
         task: Literal["label", "chat"] = "chat",
         temperature: float = 0.7,
+        cancel_event: threading.Event | None = None,
     ) -> Iterator[str]:
         model = self._select_model(task)
         attempts = self.settings.llm_max_retries + 1
 
         for attempt in range(attempts):
+            if cancel_event is not None and cancel_event.is_set():
+                return
             start_time = time.perf_counter()
             yielded_any = False
             stream_status = "interrupted"
             input_tokens: int | None = None
             output_tokens: int | None = None
+            stream: Any = None
 
             try:
                 stream = self.client.chat(
@@ -157,6 +175,9 @@ class LLMClient:
                 )
 
                 for chunk in stream:
+                    if cancel_event is not None and cancel_event.is_set():
+                        stream_status = "cancelled"
+                        return
                     if chunk.message and chunk.message.content:
                         yielded_any = True
                         yield chunk.message.content
@@ -190,7 +211,12 @@ class LLMClient:
                         backoff,
                         exc,
                     )
-                    time.sleep(backoff)
+                    if cancel_event is not None:
+                        if cancel_event.wait(backoff):
+                            stream_status = "cancelled"
+                            return
+                    else:
+                        time.sleep(backoff)
                     continue
 
                 logger.error(
@@ -205,6 +231,12 @@ class LLMClient:
                 raise
 
             finally:
+                close_fn = getattr(stream, "close", None)
+                if callable(close_fn):
+                    try:
+                        close_fn()
+                    except Exception:
+                        pass
                 duration = round(time.perf_counter() - start_time, 3)
                 logger.info(
                     "Ollama stream attempt finished | status=%s task=%s model=%s attempt=%d/%d in_tokens=%s out_tokens=%s duration=%.3fs",
