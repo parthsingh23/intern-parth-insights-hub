@@ -1,6 +1,8 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
+const MAX_CHAT_REQUEST_BYTES = 64 * 1024;
+
 export async function POST(request: Request) {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -21,7 +23,16 @@ export async function POST(request: Request) {
   let requestBody: string;
   try {
     requestBody = await request.text();
-    JSON.parse(requestBody);
+    if (requestBody.length > MAX_CHAT_REQUEST_BYTES) {
+      return NextResponse.json(
+        { message: 'Chat request is too large.' },
+        { status: 413 },
+      );
+    }
+    const parsed: unknown = JSON.parse(requestBody);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return NextResponse.json({ message: 'Invalid chat request.' }, { status: 400 });
+    }
   } catch {
     return NextResponse.json({ message: 'Invalid chat request.' }, { status: 400 });
   }
@@ -39,7 +50,7 @@ export async function POST(request: Request) {
       signal: request.signal,
     });
   } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') {
+    if (request.signal.aborted || (err instanceof Error && err.name === 'AbortError')) {
       return new NextResponse(null, { status: 499 });
     }
     return NextResponse.json(
