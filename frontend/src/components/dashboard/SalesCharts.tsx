@@ -39,20 +39,22 @@ type ChartPanelProps = {
 };
 
 const CHART_COLORS = [
-  '#4f46e5',
-  '#0d9488',
-  '#0284c7',
-  '#f59e0b',
-  '#e11d48',
-  '#7c3aed',
-  '#10b981',
-  '#ec4899',
+  '#183d35',
+  '#c87553',
+  '#c5a15d',
+  '#4f6b5d',
+  '#2f5d62',
+  '#8e5a47',
+  '#6b7f6e',
+  '#9c7d3c',
 ];
 
 const TOOLTIP_STYLE = {
-  borderRadius: '10px',
-  borderColor: '#e2e8f0',
-  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+  borderRadius: '6px',
+  borderColor: '#dedccf',
+  backgroundColor: '#ffffff',
+  color: '#202a25',
+  boxShadow: '0 4px 12px rgba(32, 42, 37, 0.08)',
   fontSize: '12px',
 };
 
@@ -107,7 +109,7 @@ function ChartPanel({ title, description, headers, rows, children }: ChartPanelP
       <div className="mb-3 flex justify-end">
         <button
           type="button"
-          className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+          className="cursor-pointer rounded-md border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
           aria-pressed={showTable}
           onClick={() => setShowTable((current) => !current)}
         >
@@ -117,7 +119,7 @@ function ChartPanel({ title, description, headers, rows, children }: ChartPanelP
 
       {rows.length === 0 ? (
         <div
-          className="flex min-h-65 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center text-sm text-slate-500"
+          className="flex min-h-65 items-center justify-center rounded-md border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)] p-6 text-center text-sm text-[var(--text-secondary)]"
           role="status"
         >
           No data available for the selected filters.
@@ -190,17 +192,17 @@ export default function SalesCharts({
       >
         {(width) => (
           <LineChart width={width} height={280} data={monthlyData}>
-            <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
+            <CartesianGrid stroke="#dedccf" strokeDasharray="3 3" />
             <XAxis
               dataKey="name"
               tickFormatter={formatMonthLabel}
               minTickGap={24}
-              tick={{ fill: '#64748b', fontSize: 12 }}
+              tick={{ fill: '#525c55', fontSize: 12 }}
             />
             <YAxis
               tickFormatter={formatAxisValue}
               width={95}
-              tick={{ fill: '#64748b', fontSize: 12 }}
+              tick={{ fill: '#525c55', fontSize: 12 }}
             />
             <Tooltip
               contentStyle={TOOLTIP_STYLE}
@@ -211,10 +213,10 @@ export default function SalesCharts({
               type="monotone"
               dataKey="netSales"
               name="Net Sales"
-              stroke="#4f46e5"
+              stroke="#183d35"
               strokeWidth={2.5}
               dot={false}
-              activeDot={{ r: 5, fill: '#4f46e5' }}
+              activeDot={{ r: 5, fill: '#c87553' }}
             />
           </LineChart>
         )}
@@ -232,12 +234,12 @@ export default function SalesCharts({
       >
         {(width) => (
           <BarChart width={width} height={280} data={regionalData}>
-            <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-            <XAxis dataKey="name" tick={{ fill: '#64748b', fontSize: 12 }} />
+            <CartesianGrid stroke="#dedccf" strokeDasharray="3 3" />
+            <XAxis dataKey="name" tick={{ fill: '#525c55', fontSize: 12 }} />
             <YAxis
               tickFormatter={formatAxisValue}
               width={95}
-              tick={{ fill: '#64748b', fontSize: 12 }}
+              tick={{ fill: '#525c55', fontSize: 12 }}
             />
             <Tooltip
               contentStyle={TOOLTIP_STYLE}
@@ -246,8 +248,8 @@ export default function SalesCharts({
             <Bar
               dataKey="netSales"
               name="Net Sales"
-              fill="#0d9488"
-              radius={[6, 6, 0, 0]}
+              fill="#4f6b5d"
+              radius={[4, 4, 0, 0]}
             />
           </BarChart>
         )}
@@ -273,18 +275,18 @@ export default function SalesCharts({
             layout="vertical"
             margin={{ left: 25, right: 25 }}
           >
-            <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
+            <CartesianGrid stroke="#dedccf" strokeDasharray="3 3" />
             <XAxis
               type="number"
               tickFormatter={formatAxisValue}
-              tick={{ fill: '#64748b', fontSize: 12 }}
+              tick={{ fill: '#525c55', fontSize: 12 }}
             />
             <YAxis
               type="category"
               dataKey="name"
               width={150}
               interval={0}
-              tick={{ fill: '#475569', fontSize: 11 }}
+              tick={{ fill: '#202a25', fontSize: 11 }}
             />
             <Tooltip
               contentStyle={TOOLTIP_STYLE}
@@ -293,8 +295,8 @@ export default function SalesCharts({
             <Bar
               dataKey="netSales"
               name="Net Sales"
-              fill="#0284c7"
-              radius={[0, 6, 6, 0]}
+              fill="#c87553"
+              radius={[0, 4, 4, 0]}
             />
           </BarChart>
         )}

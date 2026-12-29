@@ -59,11 +59,11 @@ export default function Pagination({ currentPage, total, pageSize }: PaginationP
 
   return (
     <nav
-      className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-2xs"
+      className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3"
       aria-label="Sales table pagination"
     >
       <button
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         onClick={() => goToPage(currentPage - 1)}
         disabled={currentPage <= 1}
@@ -72,7 +72,7 @@ export default function Pagination({ currentPage, total, pageSize }: PaginationP
         Previous
       </button>
 
-      <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--text-secondary)]">
         <span>Page</span>
 
         <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
@@ -84,12 +84,12 @@ export default function Pagination({ currentPage, total, pageSize }: PaginationP
             value={pageInput}
             onChange={(event) => setPageInput(event.target.value)}
             aria-label="Enter page number"
-            className="w-16 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-center text-sm text-slate-900 tabular-nums outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            className="w-16 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1.5 text-center text-sm text-[var(--foreground)] tabular-nums outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/15"
           />
 
           <button
             type="submit"
-            className="cursor-pointer rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+            className="cursor-pointer rounded-md bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--primary-hover)]"
           >
             Go
           </button>
@@ -99,7 +99,7 @@ export default function Pagination({ currentPage, total, pageSize }: PaginationP
       </div>
 
       <button
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
         onClick={() => goToPage(currentPage + 1)}
         disabled={currentPage >= totalPages}

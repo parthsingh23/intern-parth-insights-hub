@@ -102,12 +102,12 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
 
         return (
           <article
-            className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-indigo-200 hover:shadow-sm"
+            className="flex flex-col justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:border-[var(--sage-deep)]"
             key={metadata.key}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                <p className="text-[11px] font-semibold tracking-[0.1em] text-[var(--text-secondary)] uppercase">
                   {metadata.label}
                 </p>
 
@@ -115,7 +115,7 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
                   <span className="kpi-tooltip-wrapper group relative inline-flex items-center">
                     <button
                       type="button"
-                      className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-slate-50 text-[11px] font-bold text-slate-600 transition hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                      className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[11px] font-bold text-[var(--text-secondary)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
                       aria-label="How is Return Rate calculated?"
                       aria-describedby="return-rate-tooltip"
                     >
@@ -123,22 +123,22 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
                     </button>
                     <span
                       id="return-rate-tooltip"
-                      className="kpi-tooltip-content pointer-events-none absolute top-full right-0 z-30 mt-2 hidden w-72 flex-col gap-1.5 rounded-xl border border-slate-200 bg-slate-900 p-3.5 text-xs leading-relaxed text-slate-100 shadow-lg group-focus-within:flex group-hover:flex"
+                      className="kpi-tooltip-content pointer-events-none absolute top-full right-0 z-30 mt-2 hidden w-72 flex-col gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--foreground)] p-3.5 text-xs leading-relaxed text-[#f4f0e7] shadow-lg group-focus-within:flex group-hover:flex"
                       role="tooltip"
                     >
                       <strong className="text-white">
                         Return Rate = (Returns Value / Gross Sales) × 100
                       </strong>
                       <span>
-                        <strong className="text-slate-200">Returns Value:</strong>{' '}
+                        <strong className="text-[#ebe6da]">Returns Value:</strong>{' '}
                         Absolute total of Net Value (INR) for return transactions.
                       </span>
                       <span>
-                        <strong className="text-slate-200">Gross Sales:</strong> Total
+                        <strong className="text-[#ebe6da]">Gross Sales:</strong> Total
                         Net Value (INR) for non-return transactions.
                       </span>
                       <span>
-                        <strong className="text-slate-200">Zero denominator:</strong> If
+                        <strong className="text-[#ebe6da]">Zero denominator:</strong> If
                         Gross Sales is zero, Return Rate is 0%.
                       </span>
                     </span>
@@ -147,7 +147,7 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
               </div>
 
               <h2
-                className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:text-3xl"
+                className="mt-3 text-2xl font-bold tracking-tight text-[var(--primary)] tabular-nums sm:text-3xl"
                 title={
                   metadata.key === 'net_sales'
                     ? `₹${formatInr(currentValue)}`
@@ -157,17 +157,19 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
                 {metadata.formatValue(currentValue)}
               </h2>
 
-              <p className="mt-1 text-xs text-slate-500">{metadata.description}</p>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                {metadata.description}
+              </p>
             </div>
 
             {comparison ? (
               <div
-                className={`mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3 text-xs ${
+                className={`mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--border)] pt-3 text-xs ${
                   comparison.isUnchanged
-                    ? 'text-gray-500'
+                    ? 'text-[var(--text-secondary)]'
                     : comparison.isPositive
                       ? 'text-green-600'
-                      : 'text-red-600'
+                      : 'text-[var(--negative)]'
                 }`}
               >
                 <span className="font-semibold tabular-nums">
@@ -182,10 +184,10 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
                     </span>
                   )}
 
-                <span className="text-slate-500">vs previous period</span>
+                <span className="text-[var(--text-secondary)]">vs previous period</span>
               </div>
             ) : (
-              <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
+              <p className="mt-4 border-t border-[var(--border)] pt-3 text-xs text-[var(--text-secondary)]">
                 No previous-period data
               </p>
             )}

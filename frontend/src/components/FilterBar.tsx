@@ -154,15 +154,15 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
   }
 
   const controlClassName =
-    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-2xs transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20';
+    'w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] transition outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/15';
 
   return (
     <section
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5"
       aria-label="Sales filters"
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <h2 className="text-sm font-semibold tracking-wide text-slate-900 uppercase">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <h2 className="text-[11px] font-semibold tracking-[0.12em] text-[var(--text-secondary)] uppercase">
           Filters
         </h2>
         <ClearFilters />
@@ -170,7 +170,10 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="region" className="text-xs font-medium text-slate-600">
+          <label
+            htmlFor="region"
+            className="text-xs font-medium text-[var(--text-secondary)]"
+          >
             Region
           </label>
           <select
@@ -190,7 +193,10 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="brand" className="text-xs font-medium text-slate-600">
+          <label
+            htmlFor="brand"
+            className="text-xs font-medium text-[var(--text-secondary)]"
+          >
             Brand
           </label>
           <select
@@ -210,7 +216,10 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="channel" className="text-xs font-medium text-slate-600">
+          <label
+            htmlFor="channel"
+            className="text-xs font-medium text-[var(--text-secondary)]"
+          >
             Channel
           </label>
           <select
@@ -228,7 +237,10 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="is_return" className="text-xs font-medium text-slate-600">
+          <label
+            htmlFor="is_return"
+            className="text-xs font-medium text-[var(--text-secondary)]"
+          >
             Return Status
           </label>
           <select
@@ -245,7 +257,10 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="date-preset" className="text-xs font-medium text-slate-600">
+          <label
+            htmlFor="date-preset"
+            className="text-xs font-medium text-[var(--text-secondary)]"
+          >
             Date Range Preset
           </label>
           <select
@@ -267,7 +282,10 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
         <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-3 xl:col-span-1">
           <div className="grid grid-cols-2 gap-2 xl:grid-cols-1">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="date_from" className="text-xs font-medium text-slate-600">
+              <label
+                htmlFor="date_from"
+                className="text-xs font-medium text-[var(--text-secondary)]"
+              >
                 From Date
               </label>
               <input
@@ -284,7 +302,10 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="date_to" className="text-xs font-medium text-slate-600">
+              <label
+                htmlFor="date_to"
+                className="text-xs font-medium text-[var(--text-secondary)]"
+              >
                 To Date
               </label>
               <input
@@ -302,13 +323,13 @@ export default function FilterBar({ regions, brands }: FilterBarProps) {
           </div>
 
           {isInvalidDateRange && (
-            <p className="text-xs font-medium text-rose-600" role="alert">
+            <p className="text-xs font-medium text-[var(--negative)]" role="alert">
               To Date cannot be earlier than From Date.
             </p>
           )}
 
           {dateInputError && (
-            <p className="text-xs font-medium text-rose-600" role="alert">
+            <p className="text-xs font-medium text-[var(--negative)]" role="alert">
               {dateInputError}
             </p>
           )}

@@ -74,11 +74,11 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
         <FilterBar regions={regions} brands={brands} />
 
         <section
-          className="flex flex-col items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-900"
+          className="flex flex-col items-start gap-3 rounded-lg border border-[#e3b7b0] bg-[var(--negative-soft)] p-6 text-[var(--negative)]"
           role="alert"
         >
           <h2 className="text-base font-semibold">Invalid date filter</h2>
-          <p className="text-sm text-rose-800">
+          <p className="text-sm text-[var(--foreground)]">
             Dates must be between 2025-04-01 and 2026-09-28. The end date cannot be
             earlier than the start date. Please correct your date filters.
           </p>
@@ -106,13 +106,13 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
 
       {(invalidRegion || invalidBrand) && (
         <section
-          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          className="rounded-lg border border-[#e3d2ab] bg-[var(--warning-soft)] px-4 py-3 text-sm text-[var(--warning)]"
           role="status"
           aria-live="polite"
         >
           <strong className="font-semibold">Some filters were not applied</strong>
 
-          <p className="mt-0.5 text-amber-800">
+          <p className="mt-0.5 text-[var(--foreground)]">
             {invalidRegion && invalidBrand
               ? 'The selected region and brand are outside your assigned access scope or are invalid.'
               : invalidRegion
@@ -124,7 +124,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
       )}
 
       <div className="flex items-baseline justify-between">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900 tabular-nums">
+        <h1 className="font-editorial text-2xl font-semibold tracking-tight text-[var(--primary)] tabular-nums">
           {total.toLocaleString('en-IN')} rows
         </h1>
       </div>

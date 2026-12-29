@@ -37,40 +37,43 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-100 p-4 sm:p-6">
-      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
-        <div className="mb-6 flex items-center gap-3">
+    <main className="flex min-h-screen items-center justify-center bg-[var(--background)] p-4 sm:p-6">
+      <section className="w-full max-w-md rounded-lg border border-[var(--border)] bg-[var(--surface)] p-8 sm:p-10">
+        <div className="mb-7 flex items-center gap-3">
           <div
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-xs"
+            className="flex h-10 w-10 items-center justify-center rounded-md bg-[var(--primary)] text-xs font-semibold tracking-wider text-[#f4f0e7]"
             aria-hidden="true"
           >
             EI
           </div>
-          <span className="text-sm font-bold tracking-wider text-slate-900">
-            EMAMI INSIGHTS
-          </span>
+          <div className="flex flex-col">
+            <span className="font-editorial text-lg leading-none font-semibold text-[var(--primary)]">
+              Emami
+            </span>
+            <span className="mt-1 text-[10px] font-medium tracking-[0.14em] text-[var(--text-secondary)] uppercase">
+              Insights Analytics Hub
+            </span>
+          </div>
         </div>
 
         <div className="mb-6">
-          <p className="text-xs font-semibold tracking-widest text-indigo-600 uppercase">
-            ANALYTICS HUB
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
+            Authorized Access
           </p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-editorial mt-1.5 text-3xl font-semibold tracking-tight text-[var(--foreground)]">
             Welcome back
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Sign in with your assigned account to access sales insights, performance
-            metrics, and analytics.
+          <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            Sign in with your assigned account to access sales dashboards, filtered
+            records, and the analytics assistant.
           </p>
         </div>
 
-        <div>
-          <LoginForm redirectTo={redirectTo} />
-        </div>
+        <LoginForm redirectTo={redirectTo} />
 
-        <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-[11px] font-medium tracking-wide text-slate-500">
-          <span>EMAMI INSIGHTS ANALYTICS HUB</span>
-          <span>Authorized access only</span>
+        <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4 text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">
+          <span>EMAMI INSIGHTS HUB</span>
+          <span>Scoped access only</span>
         </footer>
       </section>
     </main>
