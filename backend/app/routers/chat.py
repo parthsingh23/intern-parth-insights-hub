@@ -1,3 +1,4 @@
+import threading
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -49,17 +50,30 @@ def chat(
     llm_client: Annotated[LLMClient, Depends(get_llm_client)],
     db: Annotated[Session, Depends(get_db)],
 ) -> StreamingResponse:
+    cancel_event = threading.Event()
+    event_stream = stream_chat_events(
+        user=current_user,
+        messages=payload.messages,
+        sales_service=sales_service,
+        llm_client=llm_client,
+        db=db,
+        cancel_event=cancel_event,
+    )
+
+    def _cancellable_stream():
+        try:
+            yield from event_stream
+        finally:
+            cancel_event.set()
+            close_fn = getattr(event_stream, "close", None)
+            if callable(close_fn):
+                close_fn()
+
     return StreamingResponse(
-        stream_chat_events(
-            user=current_user,
-            messages=payload.messages,
-            sales_service=sales_service,
-            llm_client=llm_client,
-            db=db,
-        ),
+        _cancellable_stream(),
         media_type="text/event-stream",
         headers={
-            "Cache-Control": "no-cache",
+            "Cache-Control": "no-cache, no-transform",
             "Connection": "keep-alive",
             "X-Accel-Buffering": "no",
         },
