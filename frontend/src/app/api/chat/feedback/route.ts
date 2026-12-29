@@ -19,7 +19,13 @@ export async function POST(request: Request) {
   let bodyText: string;
   try {
     bodyText = await request.text();
-    JSON.parse(bodyText);
+    const parsed: unknown = JSON.parse(bodyText);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return NextResponse.json(
+        { message: 'Invalid feedback payload.' },
+        { status: 400 },
+      );
+    }
   } catch {
     return NextResponse.json({ message: 'Invalid feedback payload.' }, { status: 400 });
   }
@@ -33,6 +39,7 @@ export async function POST(request: Request) {
       },
       body: bodyText,
       cache: 'no-store',
+      signal: request.signal,
     });
 
     const responseText = await upstream.text();
@@ -43,7 +50,10 @@ export async function POST(request: Request) {
         'Cache-Control': 'no-store',
       },
     });
-  } catch {
+  } catch (err) {
+    if (request.signal.aborted || (err instanceof Error && err.name === 'AbortError')) {
+      return new NextResponse(null, { status: 499 });
+    }
     return NextResponse.json(
       { message: 'Unable to submit feedback.' },
       { status: 502 },
